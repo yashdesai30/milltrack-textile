@@ -24,6 +24,9 @@ export function DesignDetailModal({
 
   if (!design) return null;
 
+  const hasTop = design.initialTop > 0;
+  const hasDupatta = design.initialDupatta > 0;
+
   const handleDeleteLog = async (logId: string) => {
     setBusyId(logId);
     try {
@@ -82,20 +85,24 @@ export function DesignDetailModal({
 
         <div className="overflow-y-auto p-5 space-y-6">
           {/* Initial Meters Banner */}
-          <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-xl bg-indigo-50/70 border border-indigo-100 p-3.5">
-              <div className="text-xs font-medium text-indigo-700">Initial Top</div>
-              <div className="text-xl font-bold text-slate-900 mt-0.5">
-                {design.initialTop} <span className="text-sm font-normal text-slate-500">mtr</span>
+          <div className={`grid gap-3 ${hasTop && hasDupatta ? 'grid-cols-2' : 'grid-cols-1'}`}>
+            {hasTop && (
+              <div className="rounded-xl bg-indigo-50/70 border border-indigo-100 p-3.5">
+                <div className="text-xs font-medium text-indigo-700">Initial Top</div>
+                <div className="text-xl font-bold text-slate-900 mt-0.5">
+                  {design.initialTop} <span className="text-sm font-normal text-slate-500">mtr</span>
+                </div>
               </div>
-            </div>
-            <div className="rounded-xl bg-violet-50/70 border border-violet-100 p-3.5">
-              <div className="text-xs font-medium text-violet-700">Initial Dupatta</div>
-              <div className="text-xl font-bold text-slate-900 mt-0.5">
-                {design.initialDupatta}{' '}
-                <span className="text-sm font-normal text-slate-500">mtr</span>
+            )}
+            {hasDupatta && (
+              <div className="rounded-xl bg-violet-50/70 border border-violet-100 p-3.5">
+                <div className="text-xs font-medium text-violet-700">Initial Dupatta</div>
+                <div className="text-xl font-bold text-slate-900 mt-0.5">
+                  {design.initialDupatta}{' '}
+                  <span className="text-sm font-normal text-slate-500">mtr</span>
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
           {design.notes && (
@@ -146,41 +153,45 @@ export function DesignDetailModal({
                     </div>
 
                     <div className="space-y-2 text-xs">
-                      <div>
-                        <div className="flex justify-between text-slate-700 mb-1">
-                          <span>Top</span>
-                          <span className="font-semibold">{st.topMtr} mtr</span>
-                        </div>
-                        <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
-                          <div
-                            className="h-full rounded-full bg-indigo-500 transition-all"
-                            style={{ width: `${topPct}%` }}
-                          />
-                        </div>
-                        {st.pendingTopMtr > 0 && (
-                          <div className="mt-1 text-[11px] font-medium text-amber-700">
-                            Pending: {st.pendingTopMtr} mtr
+                      {hasTop && (
+                        <div>
+                          <div className="flex justify-between text-slate-700 mb-1">
+                            <span>Top</span>
+                            <span className="font-semibold">{st.topMtr} mtr</span>
                           </div>
-                        )}
-                      </div>
+                          <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                            <div
+                              className="h-full rounded-full bg-indigo-500 transition-all"
+                              style={{ width: `${topPct}%` }}
+                            />
+                          </div>
+                          {st.pendingTopMtr > 0 && (
+                            <div className="mt-1 text-[11px] font-medium text-amber-700">
+                              Pending: {st.pendingTopMtr} mtr
+                            </div>
+                          )}
+                        </div>
+                      )}
 
-                      <div>
-                        <div className="flex justify-between text-slate-700 mb-1">
-                          <span>Dupatta</span>
-                          <span className="font-semibold">{st.dupattaMtr} mtr</span>
-                        </div>
-                        <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
-                          <div
-                            className="h-full rounded-full bg-violet-500 transition-all"
-                            style={{ width: `${dupPct}%` }}
-                          />
-                        </div>
-                        {st.pendingDupattaMtr > 0 && (
-                          <div className="mt-1 text-[11px] font-medium text-amber-700">
-                            Pending: {st.pendingDupattaMtr} mtr
+                      {hasDupatta && (
+                        <div>
+                          <div className="flex justify-between text-slate-700 mb-1">
+                            <span>Dupatta</span>
+                            <span className="font-semibold">{st.dupattaMtr} mtr</span>
                           </div>
-                        )}
-                      </div>
+                          <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                            <div
+                              className="h-full rounded-full bg-violet-500 transition-all"
+                              style={{ width: `${dupPct}%` }}
+                            />
+                          </div>
+                          {st.pendingDupattaMtr > 0 && (
+                            <div className="mt-1 text-[11px] font-medium text-amber-700">
+                              Pending: {st.pendingDupattaMtr} mtr
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
                   </div>
                 );
@@ -211,8 +222,17 @@ export function DesignDetailModal({
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="font-medium text-slate-900">{stageLabel}</span>
                           <span className="text-slate-600">
-                            Top: <strong>{log.topMtr}</strong> mtr · Dupatta:{' '}
-                            <strong>{log.dupattaMtr}</strong> mtr
+                            {hasTop && (
+                              <>
+                                Top: <strong>{log.topMtr}</strong> mtr
+                              </>
+                            )}
+                            {hasTop && hasDupatta && ' · '}
+                            {hasDupatta && (
+                              <>
+                                Dupatta: <strong>{log.dupattaMtr}</strong> mtr
+                              </>
+                            )}
                           </span>
                         </div>
                         <div className="text-xs text-slate-400 mt-0.5">

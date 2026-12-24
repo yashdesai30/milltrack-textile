@@ -42,21 +42,27 @@ export function LogStageModal({
 
   if (!design) return null;
 
+  const hasTop = design.initialTop > 0;
+  const hasDupatta = design.initialDupatta > 0;
   const stageSummary = design.stages.find((s) => s.stage === stage);
-  const enteredTop = parseFloat(topMtr || '0');
-  const enteredDupatta = parseFloat(dupattaMtr || '0');
+  const enteredTop = hasTop ? parseFloat(topMtr || '0') : 0;
+  const enteredDupatta = hasDupatta ? parseFloat(dupattaMtr || '0') : 0;
 
   const exceedsPending =
     stageSummary &&
-    ((enteredTop > 0 && enteredTop > stageSummary.pendingTopMtr) ||
-      (enteredDupatta > 0 && enteredDupatta > stageSummary.pendingDupattaMtr));
+    ((hasTop && enteredTop > 0 && enteredTop > stageSummary.pendingTopMtr) ||
+      (hasDupatta && enteredDupatta > 0 && enteredDupatta > stageSummary.pendingDupattaMtr));
 
   const handleFillRemaining = () => {
     if (!stageSummary) return;
-    setTopMtr(stageSummary.pendingTopMtr > 0 ? String(stageSummary.pendingTopMtr) : '0');
-    setDupattaMtr(
-      stageSummary.pendingDupattaMtr > 0 ? String(stageSummary.pendingDupattaMtr) : '0'
-    );
+    if (hasTop) {
+      setTopMtr(stageSummary.pendingTopMtr > 0 ? String(stageSummary.pendingTopMtr) : '0');
+    }
+    if (hasDupatta) {
+      setDupattaMtr(
+        stageSummary.pendingDupattaMtr > 0 ? String(stageSummary.pendingDupattaMtr) : '0'
+      );
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -94,7 +100,13 @@ export function LogStageModal({
               Log Stage — Design #{design.designNumber}
             </h2>
             <p className="text-xs text-slate-500">
-              Initial: {design.initialTop} mtr Top · {design.initialDupatta} mtr Dupatta
+              Initial:{' '}
+              {[
+                hasTop ? `${design.initialTop} mtr Top` : null,
+                hasDupatta ? `${design.initialDupatta} mtr Dupatta` : null,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
             </p>
           </div>
           <button
@@ -143,20 +155,30 @@ export function LogStageModal({
               <div className="text-xs text-slate-600 space-y-1">
                 <div>
                   <span className="font-medium text-slate-800">Already in {stageSummary.label}:</span>{' '}
-                  {stageSummary.topMtr} mtr Top · {stageSummary.dupattaMtr} mtr Dupatta
+                  {[
+                    hasTop ? `${stageSummary.topMtr} mtr Top` : null,
+                    hasDupatta ? `${stageSummary.dupattaMtr} mtr Dupatta` : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
                 </div>
                 <div>
                   <span className="font-medium text-slate-800">Pending from prev:</span>{' '}
-                  <span className="text-indigo-700 font-semibold">
-                    {stageSummary.pendingTopMtr} mtr Top
-                  </span>{' '}
-                  ·{' '}
-                  <span className="text-indigo-700 font-semibold">
-                    {stageSummary.pendingDupattaMtr} mtr Dupatta
-                  </span>
+                  {hasTop && (
+                    <span className="text-indigo-700 font-semibold">
+                      {stageSummary.pendingTopMtr} mtr Top
+                    </span>
+                  )}
+                  {hasTop && hasDupatta && ' · '}
+                  {hasDupatta && (
+                    <span className="text-indigo-700 font-semibold">
+                      {stageSummary.pendingDupattaMtr} mtr Dupatta
+                    </span>
+                  )}
                 </div>
               </div>
-              {(stageSummary.pendingTopMtr > 0 || stageSummary.pendingDupattaMtr > 0) && (
+              {((hasTop && stageSummary.pendingTopMtr > 0) ||
+                (hasDupatta && stageSummary.pendingDupattaMtr > 0)) && (
                 <button
                   type="button"
                   onClick={handleFillRemaining}
@@ -168,36 +190,40 @@ export function LogStageModal({
             </div>
           )}
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
-                Top (meters)
-              </label>
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                placeholder="e.g. 1800"
-                value={topMtr}
-                onChange={(e) => setTopMtr(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-              />
-            </div>
+          <div className={`grid gap-4 ${hasTop && hasDupatta ? 'grid-cols-2' : 'grid-cols-1'}`}>
+            {hasTop && (
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Top (meters)
+                </label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  placeholder="e.g. 1800"
+                  value={topMtr}
+                  onChange={(e) => setTopMtr(e.target.value)}
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                />
+              </div>
+            )}
 
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
-                Dupatta (meters)
-              </label>
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                placeholder="e.g. 1800"
-                value={dupattaMtr}
-                onChange={(e) => setDupattaMtr(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-              />
-            </div>
+            {hasDupatta && (
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Dupatta (meters)
+                </label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  placeholder="e.g. 1800"
+                  value={dupattaMtr}
+                  onChange={(e) => setDupattaMtr(e.target.value)}
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                />
+              </div>
+            )}
           </div>
 
           {exceedsPending && (

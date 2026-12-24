@@ -203,7 +203,13 @@ export function DashboardPage({
                     <StageBadge stage={design.currentStage} />
                   </div>
                   <div className="text-xs text-slate-500 mt-0.5 truncate">
-                    Initial: {design.initialTop} mtr Top · {design.initialDupatta} mtr Dupatta
+                    Initial:{' '}
+                    {[
+                      design.initialTop > 0 ? `${design.initialTop} mtr Top` : null,
+                      design.initialDupatta > 0 ? `${design.initialDupatta} mtr Dupatta` : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
                     {design.partyName ? ` · ${design.partyName}` : ''}
                   </div>
                 </button>

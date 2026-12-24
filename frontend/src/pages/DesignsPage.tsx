@@ -97,7 +97,10 @@ export function DesignsPage({
         <>
           {/* Mobile Cards View */}
           <div className="grid grid-cols-1 gap-3 md:hidden">
-            {designs.map((design) => (
+            {designs.map((design) => {
+              const hasTop = design.initialTop > 0;
+              const hasDupatta = design.initialDupatta > 0;
+              return (
               <div
                 key={design.id}
                 className="rounded-2xl bg-white border border-slate-200 p-4 shadow-xs space-y-3"
@@ -130,18 +133,23 @@ export function DesignsPage({
                 </div>
 
                 <div className="rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-700 flex justify-between">
-                  <span>
-                    Initial Top: <strong>{design.initialTop}</strong> mtr
-                  </span>
-                  <span>
-                    Initial Dupatta: <strong>{design.initialDupatta}</strong> mtr
-                  </span>
+                  {hasTop && (
+                    <span>
+                      Initial Top: <strong>{design.initialTop}</strong> mtr
+                    </span>
+                  )}
+                  {hasDupatta && (
+                    <span>
+                      Initial Dupatta: <strong>{design.initialDupatta}</strong> mtr
+                    </span>
+                  )}
                 </div>
 
                 <div className="grid grid-cols-3 gap-1.5">
                   {design.stages.map((st) => {
-                    const hasData = st.topMtr > 0 || st.dupattaMtr > 0;
-                    const hasPending = st.pendingTopMtr > 0 || st.pendingDupattaMtr > 0;
+                    const hasData = (hasTop && st.topMtr > 0) || (hasDupatta && st.dupattaMtr > 0);
+                    const hasPending =
+                      (hasTop && st.pendingTopMtr > 0) || (hasDupatta && st.pendingDupattaMtr > 0);
                     return (
                       <button
                         key={st.stage}
@@ -157,11 +165,20 @@ export function DesignsPage({
                       >
                         <div className="font-semibold text-slate-700">{st.label}</div>
                         <div className="mt-0.5 truncate">
-                          T: {st.topMtr} · D: {st.dupattaMtr}
+                          {hasTop && hasDupatta
+                            ? `T: ${st.topMtr} · D: ${st.dupattaMtr}`
+                            : hasTop
+                              ? `Top: ${st.topMtr}`
+                              : `Dup: ${st.dupattaMtr}`}
                         </div>
                         {hasPending && (
                           <div className="mt-0.5 truncate text-[10px] font-medium text-amber-700">
-                            Pend: {st.pendingTopMtr} / {st.pendingDupattaMtr}
+                            Pend:{' '}
+                            {hasTop && hasDupatta
+                              ? `${st.pendingTopMtr} / ${st.pendingDupattaMtr}`
+                              : hasTop
+                                ? `${st.pendingTopMtr}`
+                                : `${st.pendingDupattaMtr}`}
                           </div>
                         )}
                       </button>
@@ -169,7 +186,8 @@ export function DesignsPage({
                   })}
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
 
           {/* Laptop / Desktop Stage Matrix Table */}
@@ -189,7 +207,10 @@ export function DesignsPage({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-xs">
-                  {designs.map((design) => (
+                  {designs.map((design) => {
+                    const hasTop = design.initialTop > 0;
+                    const hasDupatta = design.initialDupatta > 0;
+                    return (
                     <tr
                       key={design.id}
                       className="hover:bg-slate-50/80 transition cursor-pointer"
@@ -208,30 +229,41 @@ export function DesignsPage({
                       </td>
 
                       <td className="py-3 px-3 font-medium text-slate-800 whitespace-nowrap">
-                        <div>T: {design.initialTop} mtr</div>
-                        <div className="text-slate-500">D: {design.initialDupatta} mtr</div>
+                        {hasTop && <div>T: {design.initialTop} mtr</div>}
+                        {hasDupatta && <div className="text-slate-500">D: {design.initialDupatta} mtr</div>}
                       </td>
 
                       {design.stages.map((st) => {
-                        const hasData = st.topMtr > 0 || st.dupattaMtr > 0;
-                        const hasPending = st.pendingTopMtr > 0 || st.pendingDupattaMtr > 0;
+                        const hasData =
+                          (hasTop && st.topMtr > 0) || (hasDupatta && st.dupattaMtr > 0);
+                        const hasPending =
+                          (hasTop && st.pendingTopMtr > 0) || (hasDupatta && st.pendingDupattaMtr > 0);
                         return (
                           <td key={st.stage} className="py-3 px-3 whitespace-nowrap">
                             {hasData || hasPending ? (
                               <div>
                                 {hasData ? (
                                   <>
-                                    <div className="font-semibold text-slate-900">
-                                      T: {st.topMtr}
-                                    </div>
-                                    <div className="text-slate-600">D: {st.dupattaMtr}</div>
+                                    {hasTop && (
+                                      <div className="font-semibold text-slate-900">
+                                        T: {st.topMtr}
+                                      </div>
+                                    )}
+                                    {hasDupatta && (
+                                      <div className="text-slate-600">D: {st.dupattaMtr}</div>
+                                    )}
                                   </>
                                 ) : (
                                   <span className="text-slate-300">—</span>
                                 )}
                                 {hasPending && (
                                   <div className="mt-0.5 text-[11px] font-medium text-amber-700">
-                                    Pend: {st.pendingTopMtr} / {st.pendingDupattaMtr}
+                                    Pend:{' '}
+                                    {hasTop && hasDupatta
+                                      ? `${st.pendingTopMtr} / ${st.pendingDupattaMtr}`
+                                      : hasTop
+                                        ? `${st.pendingTopMtr}`
+                                        : `${st.pendingDupattaMtr}`}
                                   </div>
                                 )}
                               </div>
@@ -255,7 +287,8 @@ export function DesignsPage({
                         </button>
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

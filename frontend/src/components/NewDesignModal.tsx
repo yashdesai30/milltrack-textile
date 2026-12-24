@@ -9,8 +9,11 @@ interface NewDesignModalProps {
   onCreated: (design: Design) => void;
 }
 
+type DesignType = 'BOTH' | 'TOP' | 'DUPATTA';
+
 export function NewDesignModal({ open, onClose, onCreated }: NewDesignModalProps) {
   const [designNumber, setDesignNumber] = useState('');
+  const [designType, setDesignType] = useState<DesignType>('BOTH');
   const [initialTop, setInitialTop] = useState('');
   const [initialDupatta, setInitialDupatta] = useState('');
   const [partyName, setPartyName] = useState('');
@@ -26,14 +29,22 @@ export function NewDesignModal({ open, onClose, onCreated }: NewDesignModalProps
     e.preventDefault();
     setError(null);
 
-    const top = parseFloat(initialTop || '0');
-    const dupatta = parseFloat(initialDupatta || '0');
+    const top = designType === 'DUPATTA' ? 0 : parseFloat(initialTop || '0');
+    const dupatta = designType === 'TOP' ? 0 : parseFloat(initialDupatta || '0');
     if (!designNumber.trim()) {
       setError('Design number is required.');
       return;
     }
-    if (top <= 0 && dupatta <= 0) {
-      setError('Enter Top or Dupatta meters greater than 0.');
+    if (designType === 'BOTH' && (top <= 0 || dupatta <= 0)) {
+      setError('Enter both Top and Dupatta meters greater than 0, or change Design Type.');
+      return;
+    }
+    if (designType === 'TOP' && top <= 0) {
+      setError('Enter Top meters greater than 0.');
+      return;
+    }
+    if (designType === 'DUPATTA' && dupatta <= 0) {
+      setError('Enter Dupatta meters greater than 0.');
       return;
     }
 
@@ -49,6 +60,7 @@ export function NewDesignModal({ open, onClose, onCreated }: NewDesignModalProps
         notes: notes.trim() || undefined,
       });
       setDesignNumber('');
+      setDesignType('BOTH');
       setInitialTop('');
       setInitialDupatta('');
       setPartyName('');
@@ -115,36 +127,68 @@ export function NewDesignModal({ open, onClose, onCreated }: NewDesignModalProps
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
-                Top (meters) <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                placeholder="e.g. 2000"
-                value={initialTop}
-                onChange={(e) => setInitialTop(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-              />
+          <div>
+            <label className="block text-sm font-medium text-slate-700 mb-1.5">
+              Design Type
+            </label>
+            <div className="grid grid-cols-3 gap-2">
+              {(
+                [
+                  { key: 'BOTH', label: 'Both (Top & Dup)' },
+                  { key: 'TOP', label: 'Top Only' },
+                  { key: 'DUPATTA', label: 'Dupatta Only' },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.key}
+                  type="button"
+                  onClick={() => setDesignType(opt.key)}
+                  className={`rounded-xl border px-2.5 py-2 text-xs font-medium transition ${
+                    designType === opt.key
+                      ? 'border-indigo-600 bg-indigo-50 text-indigo-700 ring-2 ring-indigo-600/20'
+                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
             </div>
+          </div>
 
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">
-                Dupatta (meters) <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="number"
-                step="0.01"
-                min="0"
-                placeholder="e.g. 2000"
-                value={initialDupatta}
-                onChange={(e) => setInitialDupatta(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-              />
-            </div>
+          <div className={`grid gap-4 ${designType === 'BOTH' ? 'grid-cols-2' : 'grid-cols-1'}`}>
+            {designType !== 'DUPATTA' && (
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Top (meters) <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  placeholder="e.g. 2000"
+                  value={initialTop}
+                  onChange={(e) => setInitialTop(e.target.value)}
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                />
+              </div>
+            )}
+
+            {designType !== 'TOP' && (
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-1">
+                  Dupatta (meters) <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  placeholder="e.g. 2000"
+                  value={initialDupatta}
+                  onChange={(e) => setInitialDupatta(e.target.value)}
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                />
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
