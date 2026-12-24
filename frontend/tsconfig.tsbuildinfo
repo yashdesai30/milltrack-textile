@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/types.ts","./src/vite-env.d.ts","./src/api/client.ts","./src/components/designdetailmodal.tsx","./src/components/logstagemodal.tsx","./src/components/newdesignmodal.tsx","./src/components/stagebadge.tsx","./src/pages/dashboardpage.tsx","./src/pages/designspage.tsx"],"version":"5.9.3"}

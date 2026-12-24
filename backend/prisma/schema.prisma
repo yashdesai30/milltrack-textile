@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Stage {
+  GRAY
+  WHITE
+  COATING
+  PRINTING
+  FOLDING
+  DELIVERY
+}
+
+model Design {
+  id             String     @id @default(cuid())
+  designNumber   String
+  partyName      String?
+  fabricQuality  String?
+  initialTop     Float      @default(0)
+  initialDupatta Float      @default(0)
+  receivedDate   DateTime   @default(now())
+  notes          String?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  stageLogs      StageLog[]
+
+  @@index([designNumber])
+}
+
+model StageLog {
+  id         String   @id @default(cuid())
+  designId   String
+  design     Design   @relation(fields: [designId], references: [id], onDelete: Cascade)
+  stage      Stage
+  topMtr     Float    @default(0)
+  dupattaMtr Float    @default(0)
+  note       String?
+  loggedAt   DateTime @default(now())
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([designId, stage])
+}
