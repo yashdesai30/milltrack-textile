@@ -141,6 +141,7 @@ export function DesignsPage({
                 <div className="grid grid-cols-3 gap-1.5">
                   {design.stages.map((st) => {
                     const hasData = st.topMtr > 0 || st.dupattaMtr > 0;
+                    const hasPending = st.pendingTopMtr > 0 || st.pendingDupattaMtr > 0;
                     return (
                       <button
                         key={st.stage}
@@ -149,13 +150,20 @@ export function DesignsPage({
                         className={`rounded-lg border p-2 text-left text-[11px] ${
                           hasData
                             ? 'border-indigo-200 bg-indigo-50/40'
-                            : 'border-slate-200 bg-white text-slate-400'
+                            : hasPending
+                              ? 'border-amber-200 bg-amber-50/30 text-slate-600'
+                              : 'border-slate-200 bg-white text-slate-400'
                         }`}
                       >
                         <div className="font-semibold text-slate-700">{st.label}</div>
                         <div className="mt-0.5 truncate">
                           T: {st.topMtr} · D: {st.dupattaMtr}
                         </div>
+                        {hasPending && (
+                          <div className="mt-0.5 truncate text-[10px] font-medium text-amber-700">
+                            Pend: {st.pendingTopMtr} / {st.pendingDupattaMtr}
+                          </div>
+                        )}
                       </button>
                     );
                   })}
@@ -206,14 +214,26 @@ export function DesignsPage({
 
                       {design.stages.map((st) => {
                         const hasData = st.topMtr > 0 || st.dupattaMtr > 0;
+                        const hasPending = st.pendingTopMtr > 0 || st.pendingDupattaMtr > 0;
                         return (
                           <td key={st.stage} className="py-3 px-3 whitespace-nowrap">
-                            {hasData ? (
+                            {hasData || hasPending ? (
                               <div>
-                                <div className="font-semibold text-slate-900">
-                                  T: {st.topMtr}
-                                </div>
-                                <div className="text-slate-600">D: {st.dupattaMtr}</div>
+                                {hasData ? (
+                                  <>
+                                    <div className="font-semibold text-slate-900">
+                                      T: {st.topMtr}
+                                    </div>
+                                    <div className="text-slate-600">D: {st.dupattaMtr}</div>
+                                  </>
+                                ) : (
+                                  <span className="text-slate-300">—</span>
+                                )}
+                                {hasPending && (
+                                  <div className="mt-0.5 text-[11px] font-medium text-amber-700">
+                                    Pend: {st.pendingTopMtr} / {st.pendingDupattaMtr}
+                                  </div>
+                                )}
                               </div>
                             ) : (
                               <span className="text-slate-300">—</span>

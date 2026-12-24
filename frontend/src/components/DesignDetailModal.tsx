@@ -149,15 +149,7 @@ export function DesignDetailModal({
                       <div>
                         <div className="flex justify-between text-slate-700 mb-1">
                           <span>Top</span>
-                          <span className="font-semibold">
-                            {st.topMtr} mtr
-                            {st.pendingTopMtr > 0 && (
-                              <span className="text-slate-400 font-normal">
-                                {' '}
-                                ({st.pendingTopMtr} left)
-                              </span>
-                            )}
-                          </span>
+                          <span className="font-semibold">{st.topMtr} mtr</span>
                         </div>
                         <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
                           <div
@@ -165,20 +157,17 @@ export function DesignDetailModal({
                             style={{ width: `${topPct}%` }}
                           />
                         </div>
+                        {st.pendingTopMtr > 0 && (
+                          <div className="mt-1 text-[11px] font-medium text-amber-700">
+                            Pending: {st.pendingTopMtr} mtr
+                          </div>
+                        )}
                       </div>
 
                       <div>
                         <div className="flex justify-between text-slate-700 mb-1">
                           <span>Dupatta</span>
-                          <span className="font-semibold">
-                            {st.dupattaMtr} mtr
-                            {st.pendingDupattaMtr > 0 && (
-                              <span className="text-slate-400 font-normal">
-                                {' '}
-                                ({st.pendingDupattaMtr} left)
-                              </span>
-                            )}
-                          </span>
+                          <span className="font-semibold">{st.dupattaMtr} mtr</span>
                         </div>
                         <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
                           <div
@@ -186,6 +175,11 @@ export function DesignDetailModal({
                             style={{ width: `${dupPct}%` }}
                           />
                         </div>
+                        {st.pendingDupattaMtr > 0 && (
+                          <div className="mt-1 text-[11px] font-medium text-amber-700">
+                            Pending: {st.pendingDupattaMtr} mtr
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
