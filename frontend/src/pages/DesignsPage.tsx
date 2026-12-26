@@ -12,7 +12,6 @@ interface DesignsPageProps {
   onStageFilterChange: (value: string) => void;
   onNewDesign: () => void;
   onSelectDesign: (design: Design, stage?: Stage) => void;
-  onLogStage: (design: Design) => void;
 }
 
 export function DesignsPage({
@@ -24,7 +23,6 @@ export function DesignsPage({
   onStageFilterChange,
   onNewDesign,
   onSelectDesign,
-  onLogStage,
 }: DesignsPageProps) {
   const [viewMode, setViewMode] = useState<'FLOW' | 'TABLE'>('FLOW');
 
@@ -181,16 +179,9 @@ export function DesignsPage({
                     <button
                       type="button"
                       onClick={() => onSelectDesign(design)}
-                      className="rounded-lg border border-[#D8D0C1] bg-white px-3 py-1.5 text-xs font-semibold text-[#162032] hover:bg-[#F4F1EA]"
+                      className="rounded-lg bg-[#162032] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#24324B]"
                     >
-                      Workbench
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onLogStage(design)}
-                      className="rounded-lg bg-[#C2593F] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#AE4D35]"
-                    >
-                      + Log
+                      Open Flow
                     </button>
                   </div>
                 </div>
@@ -358,10 +349,10 @@ export function DesignsPage({
                       >
                         <button
                           type="button"
-                          onClick={() => onLogStage(design)}
-                          className="rounded-lg bg-[#C2593F] px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-[#AE4D35]"
+                          onClick={() => onSelectDesign(design)}
+                          className="rounded-lg bg-[#162032] px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-[#24324B]"
                         >
-                          + Log
+                          Open Flow
                         </button>
                       </td>
                     </tr>

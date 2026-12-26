@@ -7,7 +7,6 @@ interface DashboardPageProps {
   loading: boolean;
   onNewDesign: () => void;
   onSelectDesign: (design: Design, stage?: Stage) => void;
-  onLogStage: (design: Design) => void;
   onFilterStage: (stage: Stage) => void;
 }
 
@@ -16,7 +15,6 @@ export function DashboardPage({
   loading,
   onNewDesign,
   onSelectDesign,
-  onLogStage,
   onFilterStage,
 }: DashboardPageProps) {
   if (loading && !data) {
@@ -260,16 +258,9 @@ export function DashboardPage({
                     <button
                       type="button"
                       onClick={() => onSelectDesign(design)}
-                      className="rounded-lg border border-[#D8D0C1] bg-white px-3 py-1.5 text-xs font-semibold text-[#162032] hover:bg-[#F4F1EA]"
+                      className="rounded-lg bg-[#162032] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#24324B]"
                     >
                       Open Flow
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onLogStage(design)}
-                      className="rounded-lg bg-[#C2593F] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#AE4D35]"
-                    >
-                      + Log
                     </button>
                   </div>
                 </div>

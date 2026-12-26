@@ -5,7 +5,6 @@ import { DashboardData, Design, Stage } from './types';
 import { DashboardPage } from './pages/DashboardPage';
 import { DesignsPage } from './pages/DesignsPage';
 import { NewDesignModal } from './components/NewDesignModal';
-import { LogStageModal } from './components/LogStageModal';
 import { DesignDetailModal } from './components/DesignDetailModal';
 
 type Tab = 'dashboard' | 'designs';
@@ -23,7 +22,6 @@ export function App() {
   const [newDesignOpen, setNewDesignOpen] = useState(false);
   const [selectedDesign, setSelectedDesign] = useState<Design | null>(null);
   const [selectedStage, setSelectedStage] = useState<Stage | undefined>(undefined);
-  const [logTarget, setLogTarget] = useState<{ design: Design; stage?: Stage } | null>(null);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -200,7 +198,6 @@ export function App() {
                 setSelectedDesign(d);
                 setSelectedStage(stage);
               }}
-              onLogStage={(d) => setLogTarget({ design: d })}
               onFilterStage={(stage) => {
                 setStageFilter(stage);
                 setTab('designs');
@@ -219,7 +216,6 @@ export function App() {
                 setSelectedDesign(d);
                 setSelectedStage(stage);
               }}
-              onLogStage={(d) => setLogTarget({ design: d })}
             />
           )}
         </div>
@@ -275,13 +271,6 @@ export function App() {
         }}
         onUpdated={handleDesignUpdated}
         onDeleted={handleDesignDeleted}
-      />
-
-      <LogStageModal
-        design={logTarget?.design ?? null}
-        initialStage={logTarget?.stage}
-        onClose={() => setLogTarget(null)}
-        onUpdated={handleDesignUpdated}
       />
     </div>
   );
