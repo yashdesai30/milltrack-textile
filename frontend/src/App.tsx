@@ -22,6 +22,7 @@ export function App() {
 
   const [newDesignOpen, setNewDesignOpen] = useState(false);
   const [selectedDesign, setSelectedDesign] = useState<Design | null>(null);
+  const [selectedStage, setSelectedStage] = useState<Stage | undefined>(undefined);
   const [logTarget, setLogTarget] = useState<{ design: Design; stage?: Stage } | null>(null);
 
   const loadData = useCallback(async () => {
@@ -147,8 +148,15 @@ export function App() {
             data={dashboard}
             loading={loading}
             onNewDesign={() => setNewDesignOpen(true)}
-            onSelectDesign={(d) => setSelectedDesign(d)}
+            onSelectDesign={(d, stage) => {
+              setSelectedDesign(d);
+              setSelectedStage(stage);
+            }}
             onLogStage={(d) => setLogTarget({ design: d })}
+            onFilterStage={(stage) => {
+              setStageFilter(stage);
+              setTab('designs');
+            }}
           />
         ) : (
           <DesignsPage
@@ -159,7 +167,10 @@ export function App() {
             onSearchChange={setSearch}
             onStageFilterChange={setStageFilter}
             onNewDesign={() => setNewDesignOpen(true)}
-            onSelectDesign={(d) => setSelectedDesign(d)}
+            onSelectDesign={(d, stage) => {
+              setSelectedDesign(d);
+              setSelectedStage(stage);
+            }}
             onLogStage={(d) => setLogTarget({ design: d })}
           />
         )}
@@ -207,8 +218,11 @@ export function App() {
 
       <DesignDetailModal
         design={selectedDesign}
-        onClose={() => setSelectedDesign(null)}
-        onOpenLogStage={(design, stage) => setLogTarget({ design, stage })}
+        initialStage={selectedStage}
+        onClose={() => {
+          setSelectedDesign(null);
+          setSelectedStage(undefined);
+        }}
         onUpdated={handleDesignUpdated}
         onDeleted={handleDesignDeleted}
       />

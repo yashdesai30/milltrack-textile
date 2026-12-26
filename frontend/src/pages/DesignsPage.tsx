@@ -1,5 +1,5 @@
 import { Plus, Search } from 'lucide-react';
-import { Design, STAGES } from '../types';
+import { Design, Stage, STAGES } from '../types';
 import { StageBadge } from '../components/StageBadge';
 
 interface DesignsPageProps {
@@ -10,7 +10,7 @@ interface DesignsPageProps {
   onSearchChange: (value: string) => void;
   onStageFilterChange: (value: string) => void;
   onNewDesign: () => void;
-  onSelectDesign: (design: Design) => void;
+  onSelectDesign: (design: Design, stage?: Stage) => void;
   onLogStage: (design: Design) => void;
 }
 
@@ -155,7 +155,7 @@ export function DesignsPage({
                         <button
                           key={st.stage}
                           type="button"
-                          onClick={() => onSelectDesign(design)}
+                          onClick={() => onSelectDesign(design, st.stage)}
                           className={`rounded border p-2 text-left text-[11px] tabular-nums ${
                             hasData
                               ? 'border-zinc-300 bg-zinc-50'
@@ -243,7 +243,15 @@ export function DesignsPage({
                             (hasTop && st.pendingTopMtr > 0) ||
                             (hasDupatta && st.pendingDupattaMtr > 0);
                           return (
-                            <td key={st.stage} className="py-3 px-3 whitespace-nowrap">
+                            <td
+                              key={st.stage}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onSelectDesign(design, st.stage);
+                              }}
+                              className="py-3 px-3 whitespace-nowrap hover:bg-zinc-100/80 transition"
+                              title={`Open ${st.label} workbench`}
+                            >
                               {hasData || hasPending ? (
                                 <div>
                                   {hasData ? (

@@ -1,13 +1,14 @@
 import { Plus } from 'lucide-react';
-import { DashboardData, Design } from '../types';
+import { DashboardData, Design, Stage } from '../types';
 import { StageBadge } from '../components/StageBadge';
 
 interface DashboardPageProps {
   data: DashboardData | null;
   loading: boolean;
   onNewDesign: () => void;
-  onSelectDesign: (design: Design) => void;
+  onSelectDesign: (design: Design, stage?: Stage) => void;
   onLogStage: (design: Design) => void;
+  onFilterStage: (stage: Stage) => void;
 }
 
 export function DashboardPage({
@@ -16,6 +17,7 @@ export function DashboardPage({
   onNewDesign,
   onSelectDesign,
   onLogStage,
+  onFilterStage,
 }: DashboardPageProps) {
   if (loading && !data) {
     return (
@@ -101,9 +103,11 @@ export function DashboardPage({
             const topPct = Math.round((st.topMtr / maxStageMtr) * 100);
             const dupPct = Math.round((st.dupattaMtr / maxStageMtr) * 100);
             return (
-              <div
+              <button
                 key={st.stage}
-                className="px-4 py-3 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center"
+                type="button"
+                onClick={() => onFilterStage(st.stage)}
+                className="w-full text-left px-4 py-3 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center hover:bg-zinc-50 transition"
               >
                 <div className="sm:col-span-3 flex items-center justify-between sm:justify-start gap-2.5">
                   <StageBadge stage={st.stage} />
@@ -143,7 +147,7 @@ export function DashboardPage({
                     </div>
                   </div>
                 </div>
-              </div>
+              </button>
             );
           })}
         </div>
