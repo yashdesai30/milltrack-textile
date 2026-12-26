@@ -1,4 +1,4 @@
-import { Layers, PackageCheck, Plus, Ruler } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { DashboardData, Design } from '../types';
 import { StageBadge } from '../components/StageBadge';
 
@@ -20,12 +20,8 @@ export function DashboardPage({
   if (loading && !data) {
     return (
       <div className="space-y-4">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-24 rounded-2xl bg-white border border-slate-200 animate-pulse" />
-          ))}
-        </div>
-        <div className="h-64 rounded-2xl bg-white border border-slate-200 animate-pulse" />
+        <div className="h-24 rounded-lg bg-white border border-zinc-200 animate-pulse" />
+        <div className="h-64 rounded-lg bg-white border border-zinc-200 animate-pulse" />
       </div>
     );
   }
@@ -41,110 +37,107 @@ export function DashboardPage({
   );
 
   return (
-    <div className="space-y-6">
-      {/* KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="rounded-2xl bg-white border border-slate-200 p-4 shadow-xs">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
-            <span>Total Designs</span>
-            <Layers className="h-4 w-4 text-indigo-500" />
+    <div className="space-y-5">
+      {/* Unified Summary Strip */}
+      <div className="rounded-lg border border-zinc-200 bg-white overflow-hidden">
+        <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-zinc-200">
+          <div className="p-4">
+            <div className="text-xs font-medium text-zinc-500">Total Designs</div>
+            <div className="mt-1.5 text-2xl font-semibold tracking-tight text-zinc-900 tabular-nums">
+              {kpis.totalDesigns}
+            </div>
+            <div className="mt-1 text-xs text-zinc-500">
+              {kpis.inProgressDesigns} active · {kpis.completedDesigns} delivered
+            </div>
           </div>
-          <div className="mt-2 text-2xl font-bold text-slate-900">{kpis.totalDesigns}</div>
-          <div className="mt-1 text-xs text-slate-500">
-            {kpis.inProgressDesigns} in mill · {kpis.completedDesigns} delivered
-          </div>
-        </div>
 
-        <div className="rounded-2xl bg-white border border-slate-200 p-4 shadow-xs">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
-            <span>Initial Top</span>
-            <Ruler className="h-4 w-4 text-indigo-500" />
+          <div className="p-4">
+            <div className="text-xs font-medium text-zinc-500">Top Meters (In / Deliv)</div>
+            <div className="mt-1.5 text-2xl font-semibold tracking-tight text-zinc-900 tabular-nums">
+              {kpis.totalInitialTop.toLocaleString()}
+              <span className="text-sm font-normal text-zinc-400"> mtr</span>
+            </div>
+            <div className="mt-1 text-xs text-zinc-500 tabular-nums">
+              Delivered: {kpis.totalDeliveredTop.toLocaleString()} mtr
+            </div>
           </div>
-          <div className="mt-2 text-2xl font-bold text-slate-900">
-            {kpis.totalInitialTop.toLocaleString()}{' '}
-            <span className="text-sm font-normal text-slate-500">mtr</span>
-          </div>
-          <div className="mt-1 text-xs text-slate-500">
-            Delivered: {kpis.totalDeliveredTop.toLocaleString()} mtr
-          </div>
-        </div>
 
-        <div className="rounded-2xl bg-white border border-slate-200 p-4 shadow-xs">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
-            <span>Initial Dupatta</span>
-            <Ruler className="h-4 w-4 text-violet-500" />
+          <div className="p-4">
+            <div className="text-xs font-medium text-zinc-500">Dupatta Meters (In / Deliv)</div>
+            <div className="mt-1.5 text-2xl font-semibold tracking-tight text-zinc-900 tabular-nums">
+              {kpis.totalInitialDupatta.toLocaleString()}
+              <span className="text-sm font-normal text-zinc-400"> mtr</span>
+            </div>
+            <div className="mt-1 text-xs text-zinc-500 tabular-nums">
+              Delivered: {kpis.totalDeliveredDupatta.toLocaleString()} mtr
+            </div>
           </div>
-          <div className="mt-2 text-2xl font-bold text-slate-900">
-            {kpis.totalInitialDupatta.toLocaleString()}{' '}
-            <span className="text-sm font-normal text-slate-500">mtr</span>
-          </div>
-          <div className="mt-1 text-xs text-slate-500">
-            Delivered: {kpis.totalDeliveredDupatta.toLocaleString()} mtr
-          </div>
-        </div>
 
-        <div className="rounded-2xl bg-white border border-slate-200 p-4 shadow-xs">
-          <div className="flex items-center justify-between text-slate-500 text-xs font-medium">
-            <span>Delivered Designs</span>
-            <PackageCheck className="h-4 w-4 text-emerald-500" />
-          </div>
-          <div className="mt-2 text-2xl font-bold text-slate-900">{kpis.completedDesigns}</div>
-          <div className="mt-1 text-xs text-slate-500">
-            {kpis.totalDesigns > 0
-              ? `${Math.round((kpis.completedDesigns / kpis.totalDesigns) * 100)}% completion`
-              : 'No designs yet'}
+          <div className="p-4">
+            <div className="text-xs font-medium text-zinc-500">Completion Rate</div>
+            <div className="mt-1.5 text-2xl font-semibold tracking-tight text-zinc-900 tabular-nums">
+              {kpis.totalDesigns > 0
+                ? `${Math.round((kpis.completedDesigns / kpis.totalDesigns) * 100)}%`
+                : '0%'}
+            </div>
+            <div className="mt-1 text-xs text-zinc-500">
+              {kpis.completedDesigns} of {kpis.totalDesigns} lots finished
+            </div>
           </div>
         </div>
       </div>
 
-      {/* Stage Pipeline Summary */}
-      <div className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-xs">
-        <div className="flex items-center justify-between mb-4">
+      {/* Stage-wise Production Table */}
+      <div className="rounded-lg border border-zinc-200 bg-white overflow-hidden">
+        <div className="px-4 py-3 border-b border-zinc-200 flex items-center justify-between">
           <div>
-            <h2 className="text-base font-semibold text-slate-900">Mill Stage Pipeline</h2>
-            <p className="text-xs text-slate-500">
-              Cumulative Top &amp; Dupatta meters processed at each stage
-            </p>
+            <h2 className="text-sm font-semibold text-zinc-900">Stage-wise Mill Output</h2>
+            <p className="text-xs text-zinc-500">Total meters processed at each stage</p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+        <div className="divide-y divide-zinc-100">
           {stageTotals.map((st) => {
             const topPct = Math.round((st.topMtr / maxStageMtr) * 100);
             const dupPct = Math.round((st.dupattaMtr / maxStageMtr) * 100);
             return (
               <div
                 key={st.stage}
-                className="rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 space-y-2.5"
+                className="px-4 py-3 grid grid-cols-1 sm:grid-cols-12 gap-3 items-center"
               >
-                <div className="flex items-center justify-between">
+                <div className="sm:col-span-3 flex items-center justify-between sm:justify-start gap-2.5">
                   <StageBadge stage={st.stage} />
-                  <span className="text-xs text-slate-500">
-                    {st.activeDesignsCount} active
+                  <span className="text-xs text-zinc-500 tabular-nums">
+                    {st.activeDesignsCount} {st.activeDesignsCount === 1 ? 'lot' : 'lots'}
                   </span>
                 </div>
 
-                <div className="space-y-1.5 text-xs">
+                <div className="sm:col-span-9 grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <div className="flex justify-between text-slate-700 mb-1">
-                      <span>Top</span>
-                      <span className="font-semibold">{st.topMtr.toLocaleString()} mtr</span>
+                    <div className="flex justify-between text-xs mb-1">
+                      <span className="text-zinc-500">Top</span>
+                      <span className="font-medium text-zinc-900 tabular-nums">
+                        {st.topMtr.toLocaleString()} mtr
+                      </span>
                     </div>
-                    <div className="h-1.5 rounded-full bg-slate-200 overflow-hidden">
+                    <div className="h-1.5 w-full rounded-sm bg-zinc-100 overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-indigo-500"
+                        className="h-full bg-zinc-800"
                         style={{ width: `${topPct}%` }}
                       />
                     </div>
                   </div>
+
                   <div>
-                    <div className="flex justify-between text-slate-700 mb-1">
-                      <span>Dupatta</span>
-                      <span className="font-semibold">{st.dupattaMtr.toLocaleString()} mtr</span>
+                    <div className="flex justify-between text-xs mb-1">
+                      <span className="text-zinc-500">Dupatta</span>
+                      <span className="font-medium text-zinc-900 tabular-nums">
+                        {st.dupattaMtr.toLocaleString()} mtr
+                      </span>
                     </div>
-                    <div className="h-1.5 rounded-full bg-slate-200 overflow-hidden">
+                    <div className="h-1.5 w-full rounded-sm bg-zinc-100 overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-violet-500"
+                        className="h-full bg-teal-700"
                         style={{ width: `${dupPct}%` }}
                       />
                     </div>
@@ -157,13 +150,13 @@ export function DashboardPage({
       </div>
 
       {/* Recent Designs */}
-      <div className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 shadow-xs">
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-base font-semibold text-slate-900">Recent Designs</h2>
+      <div className="rounded-lg border border-zinc-200 bg-white overflow-hidden">
+        <div className="px-4 py-3 border-b border-zinc-200 flex items-center justify-between">
+          <h2 className="text-sm font-semibold text-zinc-900">Recent Designs</h2>
           <button
             type="button"
             onClick={onNewDesign}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700"
+            className="inline-flex items-center gap-1 rounded-md bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-zinc-800"
           >
             <Plus className="h-3.5 w-3.5" />
             New Design
@@ -171,25 +164,25 @@ export function DashboardPage({
         </div>
 
         {recentDesigns.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-slate-200 p-8 text-center">
-            <p className="text-sm text-slate-600 mb-3">
-              No designs in the mill yet. Add your first design (e.g., Design #112) to start tracking.
+          <div className="p-8 text-center">
+            <p className="text-sm text-zinc-600 mb-3">
+              No designs recorded yet. Add your first design (e.g. #112) to begin.
             </p>
             <button
               type="button"
               onClick={onNewDesign}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+              className="inline-flex items-center gap-1.5 rounded-md bg-zinc-900 px-3.5 py-2 text-xs font-medium text-white hover:bg-zinc-800"
             >
-              <Plus className="h-4 w-4" />
-              Add First Design
+              <Plus className="h-3.5 w-3.5" />
+              Add Design
             </button>
           </div>
         ) : (
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-zinc-100">
             {recentDesigns.map((design) => (
               <div
                 key={design.id}
-                className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                className="px-4 py-3 flex items-center justify-between gap-3 hover:bg-zinc-50/70 transition"
               >
                 <button
                   type="button"
@@ -197,27 +190,28 @@ export function DashboardPage({
                   className="text-left min-w-0 flex-1"
                 >
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-semibold text-slate-900">
-                      Design #{design.designNumber}
+                    <span className="text-sm font-semibold text-zinc-900 tabular-nums">
+                      #{design.designNumber}
                     </span>
                     <StageBadge stage={design.currentStage} />
+                    {design.partyName && (
+                      <span className="text-xs text-zinc-500">· {design.partyName}</span>
+                    )}
                   </div>
-                  <div className="text-xs text-slate-500 mt-0.5 truncate">
-                    Initial:{' '}
+                  <div className="text-xs text-zinc-500 mt-0.5 tabular-nums truncate">
                     {[
-                      design.initialTop > 0 ? `${design.initialTop} mtr Top` : null,
-                      design.initialDupatta > 0 ? `${design.initialDupatta} mtr Dupatta` : null,
+                      design.initialTop > 0 ? `Top ${design.initialTop} mtr` : null,
+                      design.initialDupatta > 0 ? `Dupatta ${design.initialDupatta} mtr` : null,
                     ]
                       .filter(Boolean)
                       .join(' · ')}
-                    {design.partyName ? ` · ${design.partyName}` : ''}
                   </div>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => onLogStage(design)}
-                  className="shrink-0 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  className="shrink-0 rounded-md border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
                 >
                   + Log Stage
                 </button>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Factory, LayoutDashboard, Layers, Plus, RefreshCw } from 'lucide-react';
+import { LayoutGrid, List, Plus, RefreshCw } from 'lucide-react';
 import { api } from './api/client';
 import { DashboardData, Design, Stage } from './types';
 import { DashboardPage } from './pages/DashboardPage';
@@ -70,53 +70,48 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 pb-20 md:pb-8">
-      {/* Top Header */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white">
-              <Factory className="h-5 w-5" />
+    <div className="min-h-screen bg-[#F6F6F4] pb-20 md:pb-10">
+      <header className="sticky top-0 z-30 border-b border-zinc-200 bg-white">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-6">
+            <div className="flex items-center gap-2.5">
+              <div className="h-6 w-1.5 rounded-full bg-zinc-900" />
+              <span className="text-sm font-bold tracking-tight text-zinc-900 uppercase">
+                Mill Ledger
+              </span>
             </div>
-            <div>
-              <h1 className="text-base font-bold text-slate-900 leading-tight">MillTrack</h1>
-              <p className="text-xs text-slate-500">Textile Design &amp; Stage Manager</p>
-            </div>
-          </div>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-1 rounded-xl bg-slate-100 p-1">
-            <button
-              type="button"
-              onClick={() => setTab('dashboard')}
-              className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-sm font-medium transition ${
-                tab === 'dashboard'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <LayoutDashboard className="h-4 w-4" />
-              Dashboard
-            </button>
-            <button
-              type="button"
-              onClick={() => setTab('designs')}
-              className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-sm font-medium transition ${
-                tab === 'designs'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              <Layers className="h-4 w-4" />
-              Designs
-            </button>
-          </nav>
+            <nav className="hidden md:flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setTab('dashboard')}
+                className={`px-3 py-1.5 text-sm font-medium rounded-md transition ${
+                  tab === 'dashboard'
+                    ? 'bg-zinc-100 text-zinc-900'
+                    : 'text-zinc-500 hover:text-zinc-900'
+                }`}
+              >
+                Overview
+              </button>
+              <button
+                type="button"
+                onClick={() => setTab('designs')}
+                className={`px-3 py-1.5 text-sm font-medium rounded-md transition ${
+                  tab === 'designs'
+                    ? 'bg-zinc-100 text-zinc-900'
+                    : 'text-zinc-500 hover:text-zinc-900'
+                }`}
+              >
+                Design Register
+              </button>
+            </nav>
+          </div>
 
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => void loadData()}
-              className="rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-slate-100"
+              className="rounded-md border border-zinc-200 bg-white p-1.5 text-zinc-600 hover:bg-zinc-50"
               title="Refresh"
             >
               <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
@@ -124,7 +119,7 @@ export function App() {
             <button
               type="button"
               onClick={() => setNewDesignOpen(true)}
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-md bg-zinc-900 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-zinc-800"
             >
               <Plus className="h-4 w-4" />
               New Design
@@ -133,15 +128,14 @@ export function App() {
         </div>
       </header>
 
-      {/* Main Content */}
       <main className="mx-auto max-w-7xl px-4 sm:px-6 py-5 sm:py-6">
         {error && (
-          <div className="mb-4 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700 flex items-center justify-between gap-3">
+          <div className="mb-4 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700 flex items-center justify-between gap-3">
             <span>{error}</span>
             <button
               type="button"
               onClick={() => void loadData()}
-              className="shrink-0 rounded-lg bg-white border border-red-200 px-3 py-1 text-xs font-medium text-red-700 hover:bg-red-50"
+              className="shrink-0 rounded border border-red-200 bg-white px-3 py-1 text-xs font-medium text-red-700 hover:bg-red-50"
             >
               Retry
             </button>
@@ -171,42 +165,40 @@ export function App() {
         )}
       </main>
 
-      {/* Mobile Bottom Navigation */}
-      <nav className="fixed bottom-0 inset-x-0 z-30 border-t border-slate-200 bg-white md:hidden">
-        <div className="grid grid-cols-3 h-16">
+      <nav className="fixed bottom-0 inset-x-0 z-30 border-t border-zinc-200 bg-white md:hidden">
+        <div className="grid grid-cols-3 h-14">
           <button
             type="button"
             onClick={() => setTab('dashboard')}
-            className={`flex flex-col items-center justify-center gap-1 text-xs font-medium ${
-              tab === 'dashboard' ? 'text-indigo-600' : 'text-slate-500'
+            className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
+              tab === 'dashboard' ? 'text-zinc-900' : 'text-zinc-400'
             }`}
           >
-            <LayoutDashboard className="h-5 w-5" />
-            Dashboard
+            <LayoutGrid className="h-4 w-4" />
+            Overview
           </button>
           <button
             type="button"
             onClick={() => setNewDesignOpen(true)}
-            className="flex flex-col items-center justify-center gap-1 text-xs font-medium text-indigo-600"
+            className="flex items-center justify-center"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-600 text-white shadow-sm">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-zinc-900 text-white">
               <Plus className="h-5 w-5" />
-            </div>
+            </span>
           </button>
           <button
             type="button"
             onClick={() => setTab('designs')}
-            className={`flex flex-col items-center justify-center gap-1 text-xs font-medium ${
-              tab === 'designs' ? 'text-indigo-600' : 'text-slate-500'
+            className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
+              tab === 'designs' ? 'text-zinc-900' : 'text-zinc-400'
             }`}
           >
-            <Layers className="h-5 w-5" />
-            Designs
+            <List className="h-4 w-4" />
+            Register
           </button>
         </div>
       </nav>
 
-      {/* Modals */}
       <NewDesignModal
         open={newDesignOpen}
         onClose={() => setNewDesignOpen(false)}

@@ -49,22 +49,22 @@ export function DesignDetailModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/50 p-0 sm:p-4">
-      <div className="w-full sm:max-w-3xl rounded-t-2xl sm:rounded-2xl bg-white shadow-xl max-h-[92vh] flex flex-col">
-        <div className="flex items-start justify-between border-b border-slate-200 px-5 py-4">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-zinc-950/40 p-0 sm:p-4">
+      <div className="w-full sm:max-w-3xl rounded-t-xl sm:rounded-xl bg-white border border-zinc-200 shadow-lg max-h-[92vh] flex flex-col">
+        <div className="flex items-start justify-between border-b border-zinc-200 px-5 py-3.5">
           <div className="space-y-1">
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <h2 className="text-lg font-bold text-slate-900">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h2 className="text-base font-bold text-zinc-900 tabular-nums">
                 Design #{design.designNumber}
               </h2>
               <StageBadge stage={design.currentStage} />
               {design.isFullyDelivered && (
-                <span className="inline-flex items-center rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-xs font-medium text-emerald-700">
+                <span className="inline-flex items-center rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
                   Completed
                 </span>
               )}
             </div>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-500">
               {design.partyName && <span>Party: {design.partyName}</span>}
               {design.fabricQuality && <span>Quality: {design.fabricQuality}</span>}
               <span className="inline-flex items-center gap-1">
@@ -77,55 +77,60 @@ export function DesignDetailModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            className="rounded p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-600"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="overflow-y-auto p-5 space-y-6">
-          {/* Initial Meters Banner */}
-          <div className={`grid gap-3 ${hasTop && hasDupatta ? 'grid-cols-2' : 'grid-cols-1'}`}>
+        <div className="overflow-y-auto p-5 space-y-5">
+          <div
+            className={`grid rounded-md border border-zinc-200 bg-zinc-50 divide-y sm:divide-y-0 sm:divide-x divide-zinc-200 ${
+              hasTop && hasDupatta ? 'sm:grid-cols-2' : 'grid-cols-1'
+            }`}
+          >
             {hasTop && (
-              <div className="rounded-xl bg-indigo-50/70 border border-indigo-100 p-3.5">
-                <div className="text-xs font-medium text-indigo-700">Initial Top</div>
-                <div className="text-xl font-bold text-slate-900 mt-0.5">
-                  {design.initialTop} <span className="text-sm font-normal text-slate-500">mtr</span>
+              <div className="p-3.5">
+                <div className="text-xs font-medium text-zinc-500">Initial Top</div>
+                <div className="text-xl font-semibold text-zinc-900 mt-0.5 tabular-nums">
+                  {design.initialTop}{' '}
+                  <span className="text-xs font-normal text-zinc-500">mtr</span>
                 </div>
               </div>
             )}
             {hasDupatta && (
-              <div className="rounded-xl bg-violet-50/70 border border-violet-100 p-3.5">
-                <div className="text-xs font-medium text-violet-700">Initial Dupatta</div>
-                <div className="text-xl font-bold text-slate-900 mt-0.5">
+              <div className="p-3.5">
+                <div className="text-xs font-medium text-zinc-500">Initial Dupatta</div>
+                <div className="text-xl font-semibold text-zinc-900 mt-0.5 tabular-nums">
                   {design.initialDupatta}{' '}
-                  <span className="text-sm font-normal text-slate-500">mtr</span>
+                  <span className="text-xs font-normal text-zinc-500">mtr</span>
                 </div>
               </div>
             )}
           </div>
 
           {design.notes && (
-            <div className="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-sm text-slate-600">
+            <div className="rounded-md bg-zinc-50 border border-zinc-200 px-3.5 py-2 text-xs text-zinc-600">
               {design.notes}
             </div>
           )}
 
-          {/* 6-Stage Breakdown */}
           <div>
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="text-sm font-semibold text-slate-900">Stage-by-Stage Progress</h3>
+            <div className="flex items-center justify-between mb-2.5">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                Stage Progress
+              </h3>
               <button
                 type="button"
                 onClick={() => onOpenLogStage(design)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700"
+                className="inline-flex items-center gap-1 rounded-md bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-zinc-800"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Log Stage
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
               {design.stages.map((st) => {
                 const topPct =
                   design.initialTop > 0
@@ -139,29 +144,29 @@ export function DesignDetailModal({
                 return (
                   <div
                     key={st.stage}
-                    className="rounded-xl border border-slate-200 p-3.5 flex flex-col justify-between gap-2.5 hover:border-slate-300 transition"
+                    className="rounded-md border border-zinc-200 p-3 flex flex-col justify-between gap-2.5"
                   >
                     <div className="flex items-center justify-between">
                       <StageBadge stage={st.stage} />
                       <button
                         type="button"
                         onClick={() => onOpenLogStage(design, st.stage)}
-                        className="text-xs font-medium text-indigo-600 hover:text-indigo-700"
+                        className="text-xs font-medium text-zinc-700 hover:text-zinc-900"
                       >
                         + Add
                       </button>
                     </div>
 
-                    <div className="space-y-2 text-xs">
+                    <div className="space-y-2 text-xs tabular-nums">
                       {hasTop && (
                         <div>
-                          <div className="flex justify-between text-slate-700 mb-1">
+                          <div className="flex justify-between text-zinc-700 mb-1">
                             <span>Top</span>
                             <span className="font-semibold">{st.topMtr} mtr</span>
                           </div>
-                          <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                          <div className="h-1.5 w-full rounded-sm bg-zinc-100 overflow-hidden">
                             <div
-                              className="h-full rounded-full bg-indigo-500 transition-all"
+                              className="h-full bg-zinc-800 transition-all"
                               style={{ width: `${topPct}%` }}
                             />
                           </div>
@@ -175,13 +180,13 @@ export function DesignDetailModal({
 
                       {hasDupatta && (
                         <div>
-                          <div className="flex justify-between text-slate-700 mb-1">
+                          <div className="flex justify-between text-zinc-700 mb-1">
                             <span>Dupatta</span>
                             <span className="font-semibold">{st.dupattaMtr} mtr</span>
                           </div>
-                          <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                          <div className="h-1.5 w-full rounded-sm bg-zinc-100 overflow-hidden">
                             <div
-                              className="h-full rounded-full bg-violet-500 transition-all"
+                              className="h-full bg-teal-700 transition-all"
                               style={{ width: `${dupPct}%` }}
                             />
                           </div>
@@ -199,29 +204,28 @@ export function DesignDetailModal({
             </div>
           </div>
 
-          {/* Stage Log History */}
           <div>
-            <h3 className="text-sm font-semibold text-slate-900 mb-3">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 mb-2.5">
               Entry History ({design.stageLogs.length})
             </h3>
             {design.stageLogs.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-200 p-6 text-center text-sm text-slate-500">
-                No stage entries logged yet. Tap &ldquo;Log Stage&rdquo; to record Gray meters.
+              <div className="rounded-md border border-dashed border-zinc-200 p-5 text-center text-xs text-zinc-500">
+                No stage entries logged yet.
               </div>
             ) : (
-              <div className="divide-y divide-slate-100 rounded-xl border border-slate-200">
+              <div className="divide-y divide-zinc-100 rounded-md border border-zinc-200">
                 {design.stageLogs.map((log) => {
                   const stageLabel =
                     STAGES.find((s) => s.key === log.stage)?.label ?? log.stage;
                   return (
                     <div
                       key={log.id}
-                      className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm"
+                      className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs"
                     >
                       <div className="min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-medium text-slate-900">{stageLabel}</span>
-                          <span className="text-slate-600">
+                        <div className="flex items-center gap-2 flex-wrap tabular-nums">
+                          <span className="font-semibold text-zinc-900">{stageLabel}</span>
+                          <span className="text-zinc-600">
                             {hasTop && (
                               <>
                                 Top: <strong>{log.topMtr}</strong> mtr
@@ -235,7 +239,7 @@ export function DesignDetailModal({
                             )}
                           </span>
                         </div>
-                        <div className="text-xs text-slate-400 mt-0.5">
+                        <div className="text-[11px] text-zinc-400 mt-0.5">
                           {new Date(log.loggedAt).toLocaleString()}
                           {log.note ? ` · ${log.note}` : ''}
                         </div>
@@ -244,10 +248,10 @@ export function DesignDetailModal({
                         type="button"
                         disabled={busyId === log.id}
                         onClick={() => handleDeleteLog(log.id)}
-                        className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                        className="rounded p-1.5 text-zinc-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
                         title="Delete entry"
                       >
-                        <Trash2 className="h-4 w-4" />
+                        <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
                   );
@@ -257,7 +261,7 @@ export function DesignDetailModal({
           </div>
         </div>
 
-        <div className="flex items-center justify-between border-t border-slate-200 px-5 py-3.5 bg-slate-50 rounded-b-2xl">
+        <div className="flex items-center justify-between border-t border-zinc-200 px-5 py-3 bg-zinc-50 rounded-b-xl">
           {!confirmDelete ? (
             <button
               type="button"
@@ -274,14 +278,14 @@ export function DesignDetailModal({
                 type="button"
                 disabled={busyId === 'design'}
                 onClick={handleDeleteDesign}
-                className="rounded-lg bg-red-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-red-700"
+                className="rounded bg-red-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-red-700"
               >
                 Yes, Delete
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmDelete(false)}
-                className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700"
+                className="rounded border border-zinc-300 bg-white px-2.5 py-1 text-xs font-medium text-zinc-700"
               >
                 Cancel
               </button>
@@ -291,7 +295,7 @@ export function DesignDetailModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+            className="rounded-md border border-zinc-300 bg-white px-4 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
           >
             Close
           </button>
