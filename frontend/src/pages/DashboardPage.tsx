@@ -81,7 +81,7 @@ export function DashboardPage({
                 : '0%'}
             </div>
             <div className="mt-1 text-xs text-zinc-500">
-              {kpis.completedDesigns} of {kpis.totalDesigns} lots finished
+              {kpis.completedDesigns} of {kpis.totalDesigns} designs finished
             </div>
           </div>
         </div>
@@ -108,7 +108,7 @@ export function DashboardPage({
                 <div className="sm:col-span-3 flex items-center justify-between sm:justify-start gap-2.5">
                   <StageBadge stage={st.stage} />
                   <span className="text-xs text-zinc-500 tabular-nums">
-                    {st.activeDesignsCount} {st.activeDesignsCount === 1 ? 'lot' : 'lots'}
+                    {st.activeDesignsCount} {st.activeDesignsCount === 1 ? 'design' : 'designs'}
                   </span>
                 </div>
 
