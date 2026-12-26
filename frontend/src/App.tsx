@@ -213,19 +213,19 @@ export function App() {
         onCreated={handleDesignCreated}
       />
 
-      <LogStageModal
-        design={logTarget?.design ?? null}
-        initialStage={logTarget?.stage}
-        onClose={() => setLogTarget(null)}
-        onUpdated={handleDesignUpdated}
-      />
-
       <DesignDetailModal
         design={selectedDesign}
         onClose={() => setSelectedDesign(null)}
         onOpenLogStage={(design, stage) => setLogTarget({ design, stage })}
         onUpdated={handleDesignUpdated}
         onDeleted={handleDesignDeleted}
+      />
+
+      <LogStageModal
+        design={logTarget?.design ?? null}
+        initialStage={logTarget?.stage}
+        onClose={() => setLogTarget(null)}
+        onUpdated={handleDesignUpdated}
       />
     </div>
   );
