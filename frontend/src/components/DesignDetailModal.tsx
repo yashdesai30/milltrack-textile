@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
-  ArrowRight,
   Calendar,
   Check,
   Plus,
@@ -138,26 +137,26 @@ export function DesignDetailModal({
     (hasDupatta && activeSummary.pendingDupattaMtr > 0);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-zinc-950/45 p-0 sm:p-4">
-      <div className="w-full sm:max-w-4xl rounded-t-xl sm:rounded-xl bg-white border border-zinc-200 shadow-xl max-h-[94vh] flex flex-col">
-        {/* Header */}
-        <div className="flex items-start justify-between border-b border-zinc-200 px-5 py-3.5">
+    <div className="fixed inset-0 z-50 flex justify-end bg-[#162032]/50 backdrop-blur-[1px]">
+      <div className="w-full sm:max-w-3xl bg-[#FFFDF9] h-full flex flex-col border-l border-[#E2DDD2] shadow-2xl">
+        {/* Drawer Header */}
+        <div className="flex items-start justify-between border-b border-[#E5E0D5] bg-[#162032] text-white px-5 py-4">
           <div className="space-y-1">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-base font-bold text-zinc-900 tabular-nums">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h2 className="text-lg font-bold tabular-nums">
                 Design #{design.designNumber}
               </h2>
               <StageBadge stage={design.currentStage} />
               {design.isFullyDelivered && (
-                <span className="inline-flex items-center rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-700">
+                <span className="inline-flex items-center rounded border border-emerald-400/40 bg-emerald-500/20 px-2 py-0.5 text-[11px] font-semibold text-emerald-200">
                   Completed
                 </span>
               )}
             </div>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-500 tabular-nums">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#CBD5E1] tabular-nums">
               <span>
                 Initial:{' '}
-                <strong className="text-zinc-800">
+                <strong className="text-white">
                   {[
                     hasTop ? `${design.initialTop} mtr Top` : null,
                     hasDupatta ? `${design.initialDupatta} mtr Dupatta` : null,
@@ -178,38 +177,35 @@ export function DesignDetailModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-600"
+            className="rounded-lg p-1.5 text-[#CBD5E1] hover:bg-[#24324B] hover:text-white"
           >
-            <X className="h-4 w-4" />
+            <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="overflow-y-auto p-5 space-y-5">
+        {/* Scrollable Studio Body */}
+        <div className="flex-1 overflow-y-auto p-5 space-y-6">
           {design.notes && (
-            <div className="rounded-md bg-zinc-50 border border-zinc-200 px-3.5 py-2 text-xs text-zinc-600">
+            <div className="rounded-xl bg-[#F4F1EA] border border-[#E2DDD2] px-4 py-2.5 text-xs text-[#5C5549]">
               {design.notes}
             </div>
           )}
 
-          {/* Interactive Connected Stage Stepper */}
+          {/* Responsive 7-Node Grid (no horizontal clipping!) */}
           <div>
             <div className="flex items-center justify-between mb-2.5">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
-                Select a Stage in Flow
-              </span>
-              <span className="text-[11px] text-zinc-400">
-                Tap any stage to log or inspect
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#7A7367]">
+                Stage Pipeline (Tap any stage)
               </span>
             </div>
 
-            <div className="flex items-stretch gap-1.5 overflow-x-auto pb-2">
-              {/* Received Origin Node */}
-              <div className="shrink-0 w-24 rounded-lg border border-zinc-200 bg-zinc-50 p-2.5 flex flex-col justify-between">
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
+              <div className="rounded-xl border border-[#E2DDD2] bg-[#F4F1EA] p-2.5 flex flex-col justify-between">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-semibold text-zinc-600">Received</span>
-                  <Check className="h-3 w-3 text-emerald-600" />
+                  <span className="text-[11px] font-bold text-[#5C5549]">Received</span>
+                  <Check className="h-3 w-3 text-emerald-700" />
                 </div>
-                <div className="mt-2 text-[11px] text-zinc-700 tabular-nums space-y-0.5">
+                <div className="mt-2 text-[11px] text-[#162032] tabular-nums space-y-0.5">
                   {hasTop && <div>T: {design.initialTop}</div>}
                   {hasDupatta && <div>D: {design.initialDupatta}</div>}
                 </div>
@@ -224,99 +220,95 @@ export function DesignDetailModal({
                 const isDone = hasData && !hasPending;
 
                 return (
-                  <React.Fragment key={st.stage}>
-                    <div className="flex items-center shrink-0 text-zinc-300">
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveStage(st.stage);
-                        setTopMtr('');
-                        setDupattaMtr('');
-                        setError(null);
-                      }}
-                      className={`shrink-0 w-28 rounded-lg border p-2.5 text-left transition flex flex-col justify-between ${
-                        isSelected
-                          ? 'border-zinc-900 bg-zinc-900 text-white ring-2 ring-zinc-900/15'
-                          : hasData
-                            ? 'border-zinc-300 bg-white hover:border-zinc-400'
-                            : hasPending
-                              ? 'border-amber-300 bg-amber-50/40 hover:border-amber-400'
-                              : 'border-dashed border-zinc-200 bg-white text-zinc-400 hover:border-zinc-300'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-1">
-                        <span
-                          className={`text-[11px] font-semibold ${
-                            isSelected ? 'text-white' : 'text-zinc-800'
-                          }`}
-                        >
-                          {st.label}
-                        </span>
-                        {isDone && (
-                          <Check
-                            className={`h-3 w-3 ${
-                              isSelected ? 'text-emerald-300' : 'text-emerald-600'
-                            }`}
-                          />
-                        )}
-                      </div>
-
-                      <div
-                        className={`mt-2 text-[11px] tabular-nums space-y-0.5 ${
-                          isSelected ? 'text-zinc-200' : 'text-zinc-700'
+                  <button
+                    key={st.stage}
+                    type="button"
+                    onClick={() => {
+                      setActiveStage(st.stage);
+                      setTopMtr('');
+                      setDupattaMtr('');
+                      setError(null);
+                    }}
+                    className={`rounded-xl border p-2.5 text-left transition flex flex-col justify-between ${
+                      isSelected
+                        ? 'border-[#162032] bg-[#162032] text-white ring-2 ring-[#C2593F]'
+                        : hasData
+                          ? 'border-[#D8D0C1] bg-white hover:border-[#162032]'
+                          : hasPending
+                            ? 'border-[#E6B88A] bg-[#FDF6EE] hover:border-[#C2593F]'
+                            : 'border-dashed border-[#D8D0C1] bg-[#F8F6F0] text-[#9B9385]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-1">
+                      <span
+                        className={`text-[11px] font-bold truncate ${
+                          isSelected ? 'text-white' : 'text-[#162032]'
                         }`}
                       >
-                        {hasTop && (
-                          <div className="truncate">
-                            T: <strong>{st.topMtr}</strong>
-                          </div>
-                        )}
-                        {hasDupatta && (
-                          <div className="truncate">
-                            D: <strong>{st.dupattaMtr}</strong>
-                          </div>
-                        )}
-                      </div>
-
-                      {hasPending ? (
-                        <div
-                          className={`mt-1.5 text-[10px] font-medium tabular-nums truncate ${
-                            isSelected ? 'text-amber-300' : 'text-amber-700'
+                        {st.label}
+                      </span>
+                      {isDone && (
+                        <Check
+                          className={`h-3 w-3 shrink-0 ${
+                            isSelected ? 'text-emerald-300' : 'text-emerald-700'
                           }`}
-                        >
-                          Pend:{' '}
-                          {hasTop && hasDupatta
-                            ? `${st.pendingTopMtr}/${st.pendingDupattaMtr}`
-                            : hasTop
-                              ? st.pendingTopMtr
-                              : st.pendingDupattaMtr}
-                        </div>
-                      ) : (
-                        <div className="mt-1.5 text-[10px] opacity-0 select-none">—</div>
+                        />
                       )}
-                    </button>
-                  </React.Fragment>
+                    </div>
+
+                    <div
+                      className={`mt-2 text-[11px] tabular-nums space-y-0.5 ${
+                        isSelected ? 'text-[#CBD5E1]' : 'text-[#3F3A32]'
+                      }`}
+                    >
+                      {hasTop && (
+                        <div className="truncate">
+                          T: <strong>{st.topMtr}</strong>
+                        </div>
+                      )}
+                      {hasDupatta && (
+                        <div className="truncate">
+                          D: <strong>{st.dupattaMtr}</strong>
+                        </div>
+                      )}
+                    </div>
+
+                    {hasPending ? (
+                      <div
+                        className={`mt-1.5 text-[10px] font-semibold tabular-nums truncate ${
+                          isSelected ? 'text-[#F3B59B]' : 'text-[#9A4A17]'
+                        }`}
+                      >
+                        Pend:{' '}
+                        {hasTop && hasDupatta
+                          ? `${st.pendingTopMtr}/${st.pendingDupattaMtr}`
+                          : hasTop
+                            ? st.pendingTopMtr
+                            : st.pendingDupattaMtr}
+                      </div>
+                    ) : (
+                      <div className="mt-1.5 text-[10px] opacity-0 select-none">—</div>
+                    )}
+                  </button>
                 );
               })}
             </div>
           </div>
 
           {/* Inline Stage Workbench */}
-          <div className="rounded-lg border border-zinc-200 bg-[#F9F9F7] p-4 space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-zinc-200">
+          <div className="rounded-2xl border border-[#E2DDD2] bg-[#F8F5EE] p-4 sm:p-5 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#E5E0D5]">
               <div className="flex items-center gap-2.5">
                 <StageBadge stage={activeStage} />
-                <span className="text-sm font-semibold text-zinc-900">
+                <span className="text-sm font-bold text-[#162032]">
                   {activeStageMeta.label} Workbench
                 </span>
               </div>
 
               <div className="flex flex-wrap items-center gap-3 text-xs tabular-nums">
-                <span className="text-zinc-600">
+                <span className="text-[#5C5549]">
                   Processed:{' '}
-                  <strong className="text-zinc-900">
+                  <strong className="text-[#162032]">
                     {[
                       hasTop ? `${activeSummary.topMtr} mtr Top` : null,
                       hasDupatta ? `${activeSummary.dupattaMtr} mtr Dupatta` : null,
@@ -326,7 +318,7 @@ export function DesignDetailModal({
                   </strong>
                 </span>
                 {hasAnyPending && (
-                  <span className="rounded bg-amber-100/80 border border-amber-200 px-2 py-0.5 text-amber-800 font-medium">
+                  <span className="rounded-md bg-[#FCEAD6] border border-[#F0CFA8] px-2 py-0.5 text-[#9A4A17] font-semibold">
                     Pending:{' '}
                     {[
                       hasTop ? `${activeSummary.pendingTopMtr} Top` : null,
@@ -339,13 +331,12 @@ export function DesignDetailModal({
               </div>
             </div>
 
-            {/* Progress Bars for Selected Stage */}
             <div className={`grid gap-3 ${hasTop && hasDupatta ? 'sm:grid-cols-2' : 'grid-cols-1'}`}>
               {hasTop && (
                 <div>
                   <div className="flex justify-between text-xs mb-1 tabular-nums">
-                    <span className="text-zinc-600">Top Progress</span>
-                    <span className="font-medium text-zinc-900">
+                    <span className="text-[#5C5549]">Top Progress</span>
+                    <span className="font-semibold text-[#162032]">
                       {activeSummary.topMtr} / {design.initialTop} mtr (
                       {design.initialTop > 0
                         ? Math.min(100, Math.round((activeSummary.topMtr / design.initialTop) * 100))
@@ -353,9 +344,9 @@ export function DesignDetailModal({
                       %)
                     </span>
                   </div>
-                  <div className="h-2 w-full rounded-sm bg-zinc-200 overflow-hidden">
+                  <div className="h-2 w-full rounded-full bg-[#E5E0D5] overflow-hidden">
                     <div
-                      className="h-full bg-zinc-800 transition-all duration-300"
+                      className="h-full bg-[#162032] transition-all duration-300"
                       style={{
                         width: `${
                           design.initialTop > 0
@@ -374,8 +365,8 @@ export function DesignDetailModal({
               {hasDupatta && (
                 <div>
                   <div className="flex justify-between text-xs mb-1 tabular-nums">
-                    <span className="text-zinc-600">Dupatta Progress</span>
-                    <span className="font-medium text-zinc-900">
+                    <span className="text-[#5C5549]">Dupatta Progress</span>
+                    <span className="font-semibold text-[#162032]">
                       {activeSummary.dupattaMtr} / {design.initialDupatta} mtr (
                       {design.initialDupatta > 0
                         ? Math.min(
@@ -386,9 +377,9 @@ export function DesignDetailModal({
                       %)
                     </span>
                   </div>
-                  <div className="h-2 w-full rounded-sm bg-zinc-200 overflow-hidden">
+                  <div className="h-2 w-full rounded-full bg-[#E5E0D5] overflow-hidden">
                     <div
-                      className="h-full bg-teal-700 transition-all duration-300"
+                      className="h-full bg-[#C2593F] transition-all duration-300"
                       style={{
                         width: `${
                           design.initialDupatta > 0
@@ -405,35 +396,36 @@ export function DesignDetailModal({
               )}
             </div>
 
-            {/* Inline Quick-Log Form */}
             <form onSubmit={handleLogSubmit} className="space-y-3 pt-1">
               {error && (
-                <div className="rounded bg-red-50 border border-red-200 px-3 py-2 text-xs text-red-700">
+                <div className="rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-xs text-red-700">
                   {error}
                 </div>
               )}
 
               {hasAnyPending && (
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-[11px] font-medium text-zinc-500 mr-1">Quick fill:</span>
+                  <span className="text-[11px] font-semibold text-[#7A7367] mr-1">
+                    Quick fill:
+                  </span>
                   <button
                     type="button"
                     onClick={() => applyFraction(1)}
-                    className="rounded border border-zinc-300 bg-white px-2.5 py-1 text-[11px] font-medium text-zinc-700 hover:bg-zinc-100"
+                    className="rounded-md border border-[#D8D0C1] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#162032] hover:bg-[#F4F1EA]"
                   >
                     All Pending
                   </button>
                   <button
                     type="button"
                     onClick={() => applyFraction(0.5)}
-                    className="rounded border border-zinc-300 bg-white px-2.5 py-1 text-[11px] font-medium text-zinc-700 hover:bg-zinc-100"
+                    className="rounded-md border border-[#D8D0C1] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#162032] hover:bg-[#F4F1EA]"
                   >
                     Half (50%)
                   </button>
                   <button
                     type="button"
                     onClick={() => applyFraction(0.25)}
-                    className="rounded border border-zinc-300 bg-white px-2.5 py-1 text-[11px] font-medium text-zinc-700 hover:bg-zinc-100"
+                    className="rounded-md border border-[#D8D0C1] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#162032] hover:bg-[#F4F1EA]"
                   >
                     Quarter (25%)
                   </button>
@@ -443,7 +435,7 @@ export function DesignDetailModal({
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
                 {hasTop && (
                   <div className={hasDupatta ? 'sm:col-span-3' : 'sm:col-span-4'}>
-                    <label className="block text-[11px] font-medium text-zinc-700 mb-1">
+                    <label className="block text-[11px] font-semibold text-[#5C5549] mb-1">
                       Top (mtr)
                     </label>
                     <input
@@ -453,14 +445,14 @@ export function DesignDetailModal({
                       placeholder="0"
                       value={topMtr}
                       onChange={(e) => setTopMtr(e.target.value)}
-                      className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm tabular-nums focus:border-zinc-900 focus:outline-none"
+                      className="w-full rounded-lg border border-[#D8D0C1] bg-white px-3 py-2 text-sm tabular-nums focus:border-[#162032] focus:outline-none"
                     />
                   </div>
                 )}
 
                 {hasDupatta && (
                   <div className={hasTop ? 'sm:col-span-3' : 'sm:col-span-4'}>
-                    <label className="block text-[11px] font-medium text-zinc-700 mb-1">
+                    <label className="block text-[11px] font-semibold text-[#5C5549] mb-1">
                       Dupatta (mtr)
                     </label>
                     <input
@@ -470,13 +462,13 @@ export function DesignDetailModal({
                       placeholder="0"
                       value={dupattaMtr}
                       onChange={(e) => setDupattaMtr(e.target.value)}
-                      className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm tabular-nums focus:border-zinc-900 focus:outline-none"
+                      className="w-full rounded-lg border border-[#D8D0C1] bg-white px-3 py-2 text-sm tabular-nums focus:border-[#162032] focus:outline-none"
                     />
                   </div>
                 )}
 
                 <div className={hasTop && hasDupatta ? 'sm:col-span-3' : 'sm:col-span-5'}>
-                  <label className="block text-[11px] font-medium text-zinc-700 mb-1">
+                  <label className="block text-[11px] font-semibold text-[#5C5549] mb-1">
                     Note (optional)
                   </label>
                   <input
@@ -484,7 +476,7 @@ export function DesignDetailModal({
                     placeholder="Machine / batch note"
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
-                    className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:border-zinc-900 focus:outline-none"
+                    className="w-full rounded-lg border border-[#D8D0C1] bg-white px-3 py-2 text-sm focus:border-[#162032] focus:outline-none"
                   />
                 </div>
 
@@ -492,7 +484,7 @@ export function DesignDetailModal({
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="w-full inline-flex items-center justify-center gap-1.5 rounded-md bg-zinc-900 px-3.5 py-2 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50"
+                    className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#C2593F] px-3.5 py-2 text-sm font-semibold text-white hover:bg-[#AE4D35] disabled:opacity-50"
                   >
                     <Plus className="h-4 w-4" />
                     {submitting ? 'Saving...' : `Log ${activeStageMeta.label}`}
@@ -501,7 +493,7 @@ export function DesignDetailModal({
               </div>
 
               {exceedsPending && (
-                <div className="flex items-start gap-2 rounded bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-800">
+                <div className="flex items-start gap-2 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-800">
                   <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-amber-600" />
                   <span>
                     Entered meters exceed pending meters from the previous stage. You can still
@@ -512,20 +504,20 @@ export function DesignDetailModal({
             </form>
           </div>
 
-          {/* Stage Entry History */}
+          {/* Entry History */}
           <div>
             <div className="flex items-center justify-between mb-2.5">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+              <h3 className="text-[11px] font-bold uppercase tracking-wider text-[#7A7367]">
                 Entry History ({visibleLogs.length})
               </h3>
-              <div className="inline-flex rounded-md border border-zinc-200 bg-zinc-50 p-0.5 text-[11px]">
+              <div className="inline-flex rounded-lg border border-[#D8D0C1] bg-[#F4F1EA] p-0.5 text-[11px]">
                 <button
                   type="button"
                   onClick={() => setHistoryScope('STAGE')}
-                  className={`rounded px-2.5 py-1 font-medium transition ${
+                  className={`rounded-md px-2.5 py-1 font-semibold transition ${
                     historyScope === 'STAGE'
-                      ? 'bg-white text-zinc-900 shadow-xs'
-                      : 'text-zinc-500 hover:text-zinc-900'
+                      ? 'bg-white text-[#162032] shadow-xs'
+                      : 'text-[#7A7367] hover:text-[#162032]'
                   }`}
                 >
                   {activeStageMeta.label} Only
@@ -533,10 +525,10 @@ export function DesignDetailModal({
                 <button
                   type="button"
                   onClick={() => setHistoryScope('ALL')}
-                  className={`rounded px-2.5 py-1 font-medium transition ${
+                  className={`rounded-md px-2.5 py-1 font-semibold transition ${
                     historyScope === 'ALL'
-                      ? 'bg-white text-zinc-900 shadow-xs'
-                      : 'text-zinc-500 hover:text-zinc-900'
+                      ? 'bg-white text-[#162032] shadow-xs'
+                      : 'text-[#7A7367] hover:text-[#162032]'
                   }`}
                 >
                   All Stages ({design.stageLogs.length})
@@ -545,23 +537,24 @@ export function DesignDetailModal({
             </div>
 
             {visibleLogs.length === 0 ? (
-              <div className="rounded-md border border-dashed border-zinc-200 p-5 text-center text-xs text-zinc-500">
-                No entries logged for {historyScope === 'STAGE' ? activeStageMeta.label : 'this design'} yet.
+              <div className="rounded-xl border border-dashed border-[#D8D0C1] p-6 text-center text-xs text-[#7A7367]">
+                No entries logged for{' '}
+                {historyScope === 'STAGE' ? activeStageMeta.label : 'this design'} yet.
               </div>
             ) : (
-              <div className="divide-y divide-zinc-100 rounded-md border border-zinc-200">
+              <div className="divide-y divide-[#EDE8DD] rounded-xl border border-[#E2DDD2] bg-white">
                 {visibleLogs.map((log) => {
                   const stageLabel =
                     STAGES.find((s) => s.key === log.stage)?.label ?? log.stage;
                   return (
                     <div
                       key={log.id}
-                      className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-xs"
+                      className="flex items-center justify-between gap-3 px-4 py-3 text-xs"
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap tabular-nums">
-                          <span className="font-semibold text-zinc-900">{stageLabel}</span>
-                          <span className="text-zinc-600">
+                          <span className="font-bold text-[#162032]">{stageLabel}</span>
+                          <span className="text-[#5C5549]">
                             {hasTop && (
                               <>
                                 Top: <strong>{log.topMtr}</strong> mtr
@@ -575,7 +568,7 @@ export function DesignDetailModal({
                             )}
                           </span>
                         </div>
-                        <div className="text-[11px] text-zinc-400 mt-0.5">
+                        <div className="text-[11px] text-[#8C8476] mt-0.5">
                           {new Date(log.loggedAt).toLocaleString()}
                           {log.note ? ` · ${log.note}` : ''}
                         </div>
@@ -584,7 +577,7 @@ export function DesignDetailModal({
                         type="button"
                         disabled={busyId === log.id}
                         onClick={() => handleDeleteLog(log.id)}
-                        className="rounded p-1.5 text-zinc-400 hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                        className="rounded p-1.5 text-[#9B9385] hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
                         title="Delete entry"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -597,31 +590,31 @@ export function DesignDetailModal({
           </div>
         </div>
 
-        <div className="flex items-center justify-between border-t border-zinc-200 px-5 py-3 bg-zinc-50 rounded-b-xl">
+        <div className="flex items-center justify-between border-t border-[#E5E0D5] px-5 py-3.5 bg-[#F4F1EA]">
           {!confirmDelete ? (
             <button
               type="button"
               onClick={() => setConfirmDelete(true)}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-red-600 hover:text-red-700"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 hover:text-red-700"
             >
               <Trash2 className="h-3.5 w-3.5" />
               Delete Design
             </button>
           ) : (
             <div className="flex items-center gap-2">
-              <span className="text-xs text-red-700 font-medium">Confirm delete?</span>
+              <span className="text-xs text-red-700 font-semibold">Confirm delete?</span>
               <button
                 type="button"
                 disabled={busyId === 'design'}
                 onClick={handleDeleteDesign}
-                className="rounded bg-red-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-red-700"
+                className="rounded-md bg-red-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-red-700"
               >
                 Yes, Delete
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmDelete(false)}
-                className="rounded border border-zinc-300 bg-white px-2.5 py-1 text-xs font-medium text-zinc-700"
+                className="rounded-md border border-[#D8D0C1] bg-white px-2.5 py-1 text-xs font-semibold text-[#162032]"
               >
                 Cancel
               </button>
@@ -631,7 +624,7 @@ export function DesignDetailModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md border border-zinc-300 bg-white px-4 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+            className="rounded-lg border border-[#D8D0C1] bg-white px-4 py-1.5 text-xs font-semibold text-[#162032] hover:bg-[#EAE4D7]"
           >
             Close
           </button>

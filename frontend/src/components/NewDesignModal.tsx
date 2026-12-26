@@ -76,17 +76,17 @@ export function NewDesignModal({ open, onClose, onCreated }: NewDesignModalProps
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-zinc-950/40 p-0 sm:p-4">
-      <div className="w-full sm:max-w-lg rounded-t-xl sm:rounded-xl bg-white border border-zinc-200 shadow-lg max-h-[92vh] overflow-y-auto">
-        <div className="flex items-center justify-between border-b border-zinc-200 px-5 py-3.5">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#162032]/50 backdrop-blur-[1px] p-0 sm:p-4">
+      <div className="w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl bg-[#FFFDF9] border border-[#E2DDD2] shadow-2xl max-h-[92vh] overflow-y-auto">
+        <div className="flex items-center justify-between border-b border-[#E5E0D5] bg-[#162032] text-white px-5 py-4 rounded-t-2xl">
           <div>
-            <h2 className="text-base font-semibold text-zinc-900">New Design Entry</h2>
-            <p className="text-xs text-zinc-500">Record incoming meters to the mill</p>
+            <h2 className="text-base font-bold">New Design Entry</h2>
+            <p className="text-xs text-[#CBD5E1]">Record incoming meters to the mill</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-600"
+            className="rounded-lg p-1.5 text-[#CBD5E1] hover:bg-[#24324B] hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>
@@ -94,41 +94,41 @@ export function NewDesignModal({ open, onClose, onCreated }: NewDesignModalProps
 
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
           {error && (
-            <div className="rounded bg-red-50 border border-red-200 px-3 py-2 text-xs text-red-700">
+            <div className="rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-xs text-red-700">
               {error}
             </div>
           )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-xs font-medium text-zinc-700 mb-1">
-                Design Number <span className="text-red-500">*</span>
+              <label className="block text-xs font-semibold text-[#5C5549] mb-1">
+                Design Number <span className="text-[#C2593F]">*</span>
               </label>
               <input
                 type="text"
                 placeholder="e.g. 112"
                 value={designNumber}
                 onChange={(e) => setDesignNumber(e.target.value)}
-                className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-zinc-900 focus:outline-none"
+                className="w-full rounded-lg border border-[#D8D0C1] bg-white px-3 py-2 text-sm focus:border-[#162032] focus:outline-none"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-zinc-700 mb-1">
+              <label className="block text-xs font-semibold text-[#5C5549] mb-1">
                 Received Date
               </label>
               <input
                 type="date"
                 value={receivedDate}
                 onChange={(e) => setReceivedDate(e.target.value)}
-                className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-zinc-900 focus:outline-none"
+                className="w-full rounded-lg border border-[#D8D0C1] bg-white px-3 py-2 text-sm focus:border-[#162032] focus:outline-none"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-zinc-700 mb-1.5">
+            <label className="block text-xs font-semibold text-[#5C5549] mb-1.5">
               Design Type
             </label>
             <div className="grid grid-cols-3 gap-2">
@@ -143,10 +143,10 @@ export function NewDesignModal({ open, onClose, onCreated }: NewDesignModalProps
                   key={opt.key}
                   type="button"
                   onClick={() => setDesignType(opt.key)}
-                  className={`rounded-md border px-2.5 py-2 text-xs font-medium transition ${
+                  className={`rounded-lg border px-2.5 py-2 text-xs font-semibold transition ${
                     designType === opt.key
-                      ? 'border-zinc-900 bg-zinc-900 text-white'
-                      : 'border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-50'
+                      ? 'border-[#162032] bg-[#162032] text-white'
+                      : 'border-[#D8D0C1] bg-white text-[#5C5549] hover:bg-[#F4F1EA]'
                   }`}
                 >
                   {opt.label}
@@ -158,8 +158,8 @@ export function NewDesignModal({ open, onClose, onCreated }: NewDesignModalProps
           <div className={`grid gap-3.5 ${designType === 'BOTH' ? 'grid-cols-2' : 'grid-cols-1'}`}>
             {designType !== 'DUPATTA' && (
               <div>
-                <label className="block text-xs font-medium text-zinc-700 mb-1">
-                  Top (meters) <span className="text-red-500">*</span>
+                <label className="block text-xs font-semibold text-[#5C5549] mb-1">
+                  Top (meters) <span className="text-[#C2593F]">*</span>
                 </label>
                 <input
                   type="number"
@@ -168,15 +168,15 @@ export function NewDesignModal({ open, onClose, onCreated }: NewDesignModalProps
                   placeholder="e.g. 2000"
                   value={initialTop}
                   onChange={(e) => setInitialTop(e.target.value)}
-                  className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm tabular-nums focus:border-zinc-900 focus:outline-none"
+                  className="w-full rounded-lg border border-[#D8D0C1] bg-white px-3 py-2 text-sm tabular-nums focus:border-[#162032] focus:outline-none"
                 />
               </div>
             )}
 
             {designType !== 'TOP' && (
               <div>
-                <label className="block text-xs font-medium text-zinc-700 mb-1">
-                  Dupatta (meters) <span className="text-red-500">*</span>
+                <label className="block text-xs font-semibold text-[#5C5549] mb-1">
+                  Dupatta (meters) <span className="text-[#C2593F]">*</span>
                 </label>
                 <input
                   type="number"
@@ -185,7 +185,7 @@ export function NewDesignModal({ open, onClose, onCreated }: NewDesignModalProps
                   placeholder="e.g. 2000"
                   value={initialDupatta}
                   onChange={(e) => setInitialDupatta(e.target.value)}
-                  className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm tabular-nums focus:border-zinc-900 focus:outline-none"
+                  className="w-full rounded-lg border border-[#D8D0C1] bg-white px-3 py-2 text-sm tabular-nums focus:border-[#162032] focus:outline-none"
                 />
               </div>
             )}
@@ -193,7 +193,7 @@ export function NewDesignModal({ open, onClose, onCreated }: NewDesignModalProps
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
-              <label className="block text-xs font-medium text-zinc-700 mb-1">
+              <label className="block text-xs font-semibold text-[#5C5549] mb-1">
                 Party / Client (optional)
               </label>
               <input
@@ -201,12 +201,12 @@ export function NewDesignModal({ open, onClose, onCreated }: NewDesignModalProps
                 placeholder="e.g. Mahalaxmi Textiles"
                 value={partyName}
                 onChange={(e) => setPartyName(e.target.value)}
-                className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-zinc-900 focus:outline-none"
+                className="w-full rounded-lg border border-[#D8D0C1] bg-white px-3 py-2 text-sm focus:border-[#162032] focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-zinc-700 mb-1">
+              <label className="block text-xs font-semibold text-[#5C5549] mb-1">
                 Fabric Quality (optional)
               </label>
               <input
@@ -214,13 +214,13 @@ export function NewDesignModal({ open, onClose, onCreated }: NewDesignModalProps
                 placeholder="e.g. Cotton 60x60"
                 value={fabricQuality}
                 onChange={(e) => setFabricQuality(e.target.value)}
-                className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-zinc-900 focus:outline-none"
+                className="w-full rounded-lg border border-[#D8D0C1] bg-white px-3 py-2 text-sm focus:border-[#162032] focus:outline-none"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-zinc-700 mb-1">
+            <label className="block text-xs font-semibold text-[#5C5549] mb-1">
               Notes (optional)
             </label>
             <textarea
@@ -228,7 +228,7 @@ export function NewDesignModal({ open, onClose, onCreated }: NewDesignModalProps
               placeholder="Any special instructions..."
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-zinc-900 focus:outline-none"
+              className="w-full rounded-lg border border-[#D8D0C1] bg-white px-3 py-2 text-sm focus:border-[#162032] focus:outline-none"
             />
           </div>
 
@@ -236,14 +236,14 @@ export function NewDesignModal({ open, onClose, onCreated }: NewDesignModalProps
             <button
               type="button"
               onClick={onClose}
-              className="rounded-md border border-zinc-300 px-4 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+              className="rounded-lg border border-[#D8D0C1] bg-white px-4 py-2 text-xs font-semibold text-[#162032] hover:bg-[#F4F1EA]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-md bg-zinc-900 px-4 py-2 text-xs font-medium text-white hover:bg-zinc-800 disabled:opacity-50"
+              className="rounded-lg bg-[#C2593F] px-4 py-2 text-xs font-semibold text-white hover:bg-[#AE4D35] disabled:opacity-50"
             >
               {submitting ? 'Saving...' : 'Create Design'}
             </button>

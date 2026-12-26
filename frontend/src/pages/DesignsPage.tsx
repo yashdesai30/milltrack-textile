@@ -1,4 +1,5 @@
-import { Plus, Search } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowRight, Columns3, Plus, Search, Table } from 'lucide-react';
 import { Design, Stage, STAGES } from '../types';
 import { StageBadge } from '../components/StageBadge';
 
@@ -25,6 +26,8 @@ export function DesignsPage({
   onSelectDesign,
   onLogStage,
 }: DesignsPageProps) {
+  const [viewMode, setViewMode] = useState<'FLOW' | 'TABLE'>('FLOW');
+
   const filterOptions = [
     { key: 'ALL', label: 'All' },
     { key: 'RECEIVED', label: 'Received' },
@@ -32,32 +35,71 @@ export function DesignsPage({
   ];
 
   return (
-    <div className="space-y-4">
-      {/* Toolbar */}
-      <div className="rounded-lg border border-zinc-200 bg-white p-3 space-y-2.5">
-        <div className="flex flex-col sm:flex-row gap-2.5 sm:items-center sm:justify-between">
-          <div className="relative flex-1">
-            <Search className="h-4 w-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Search design #, party, or quality..."
-              className="w-full rounded-md border border-zinc-300 bg-white pl-9 pr-3 py-1.5 text-sm focus:border-zinc-900 focus:outline-none"
-            />
+    <div className="space-y-5">
+      {/* Header */}
+      <div className="flex items-end justify-between gap-4">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8C8476]">
+            All Mill Lots
+          </p>
+          <h1 className="text-2xl font-bold tracking-tight text-[#162032]">
+            Stage Register
+          </h1>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <div className="hidden md:inline-flex rounded-lg border border-[#D8D0C1] bg-[#FFFDF9] p-0.5 text-xs">
+            <button
+              type="button"
+              onClick={() => setViewMode('FLOW')}
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 font-medium transition ${
+                viewMode === 'FLOW'
+                  ? 'bg-[#162032] text-white'
+                  : 'text-[#7A7367] hover:text-[#162032]'
+              }`}
+            >
+              <Columns3 className="h-3.5 w-3.5" />
+              Stage Flow
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('TABLE')}
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 font-medium transition ${
+                viewMode === 'TABLE'
+                  ? 'bg-[#162032] text-white'
+                  : 'text-[#7A7367] hover:text-[#162032]'
+              }`}
+            >
+              <Table className="h-3.5 w-3.5" />
+              Table
+            </button>
           </div>
 
           <button
             type="button"
             onClick={onNewDesign}
-            className="hidden sm:inline-flex items-center justify-center gap-1.5 rounded-md bg-zinc-900 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-zinc-800 shrink-0"
+            className="hidden sm:inline-flex items-center gap-1.5 rounded-lg bg-[#C2593F] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#AE4D35]"
           >
             <Plus className="h-4 w-4" />
             New Design
           </button>
         </div>
+      </div>
 
-        <div className="flex items-center gap-1 overflow-x-auto pb-0.5">
+      {/* Search & Stage Filter */}
+      <div className="rounded-2xl border border-[#E2DDD2] bg-[#FFFDF9] p-3.5 space-y-3">
+        <div className="relative">
+          <Search className="h-4 w-4 text-[#8C8476] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => onSearchChange(e.target.value)}
+            placeholder="Search by design #, party, or quality..."
+            className="w-full rounded-xl border border-[#D8D0C1] bg-white pl-10 pr-4 py-2 text-sm focus:border-[#162032] focus:outline-none"
+          />
+        </div>
+
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
           {filterOptions.map((opt) => {
             const active = stageFilter === opt.key;
             return (
@@ -65,10 +107,10 @@ export function DesignsPage({
                 key={opt.key}
                 type="button"
                 onClick={() => onStageFilterChange(opt.key)}
-                className={`shrink-0 rounded px-2.5 py-1 text-xs font-medium transition ${
+                className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                   active
-                    ? 'bg-zinc-900 text-white'
-                    : 'text-zinc-600 hover:bg-zinc-100'
+                    ? 'bg-[#162032] text-white'
+                    : 'bg-[#F4F1EA] text-[#5C5549] hover:bg-[#EAE4D7]'
                 }`}
               >
                 {opt.label}
@@ -79,233 +121,256 @@ export function DesignsPage({
       </div>
 
       {loading && designs.length === 0 ? (
-        <div className="h-48 rounded-lg bg-white border border-zinc-200 animate-pulse" />
+        <div className="h-52 rounded-2xl bg-[#FFFDF9] border border-[#E2DDD2] animate-pulse" />
       ) : designs.length === 0 ? (
-        <div className="rounded-lg bg-white border border-dashed border-zinc-300 p-10 text-center">
-          <p className="text-sm text-zinc-600 mb-3">No designs match your current filter.</p>
+        <div className="rounded-2xl bg-[#FFFDF9] border border-dashed border-[#D8D0C1] p-10 text-center">
+          <p className="text-sm text-[#7A7367] mb-3">No designs match your current filter.</p>
           <button
             type="button"
             onClick={onNewDesign}
-            className="inline-flex items-center gap-1.5 rounded-md bg-zinc-900 px-3.5 py-2 text-xs font-medium text-white hover:bg-zinc-800"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#C2593F] px-4 py-2 text-xs font-semibold text-white hover:bg-[#AE4D35]"
           >
             <Plus className="h-3.5 w-3.5" />
             New Design
           </button>
         </div>
-      ) : (
-        <>
-          {/* Mobile Job Cards */}
-          <div className="grid grid-cols-1 gap-3 md:hidden">
-            {designs.map((design) => {
-              const hasTop = design.initialTop > 0;
-              const hasDupatta = design.initialDupatta > 0;
-              return (
-                <div
-                  key={design.id}
-                  className="rounded-lg bg-white border border-zinc-200 p-3.5 space-y-3"
-                >
-                  <div className="flex items-start justify-between gap-2">
+      ) : viewMode === 'FLOW' ? (
+        /* Creative Stage Flow Cards (Mobile + Desktop) */
+        <div className="space-y-4">
+          {designs.map((design) => {
+            const hasTop = design.initialTop > 0;
+            const hasDupatta = design.initialDupatta > 0;
+            return (
+              <div
+                key={design.id}
+                className="rounded-2xl border border-[#E2DDD2] bg-[#FFFDF9] p-4 sm:p-5 space-y-4 hover:border-[#C7BFA9] transition"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <button
+                    type="button"
+                    onClick={() => onSelectDesign(design)}
+                    className="text-left"
+                  >
+                    <div className="flex items-center gap-2.5 flex-wrap">
+                      <span className="text-base font-bold text-[#162032] tabular-nums">
+                        Design #{design.designNumber}
+                      </span>
+                      <StageBadge stage={design.currentStage} />
+                      {design.isFullyDelivered && (
+                        <span className="rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+                          Completed
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-xs text-[#7A7367] mt-1 tabular-nums">
+                      Initial:{' '}
+                      <strong className="text-[#162032]">
+                        {[
+                          hasTop ? `${design.initialTop} mtr Top` : null,
+                          hasDupatta ? `${design.initialDupatta} mtr Dupatta` : null,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </strong>
+                      {design.partyName ? ` · ${design.partyName}` : ''}
+                      {` · ${new Date(design.receivedDate).toLocaleDateString()}`}
+                    </div>
+                  </button>
+
+                  <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => onSelectDesign(design)}
-                      className="text-left"
+                      className="rounded-lg border border-[#D8D0C1] bg-white px-3 py-1.5 text-xs font-semibold text-[#162032] hover:bg-[#F4F1EA]"
                     >
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-bold text-zinc-900 tabular-nums">
-                          Design #{design.designNumber}
-                        </span>
-                        <StageBadge stage={design.currentStage} />
-                      </div>
-                      <div className="text-xs text-zinc-500 mt-0.5">
-                        {design.partyName || 'No party'} ·{' '}
-                        {new Date(design.receivedDate).toLocaleDateString()}
-                      </div>
+                      Workbench
                     </button>
-
                     <button
                       type="button"
                       onClick={() => onLogStage(design)}
-                      className="shrink-0 rounded-md bg-zinc-900 px-2.5 py-1.5 text-xs font-medium text-white"
+                      className="rounded-lg bg-[#C2593F] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#AE4D35]"
                     >
                       + Log
                     </button>
                   </div>
+                </div>
 
-                  <div className="rounded bg-zinc-50 border border-zinc-200/80 px-2.5 py-1.5 text-xs text-zinc-700 flex justify-between tabular-nums">
-                    {hasTop && (
-                      <span>
-                        Initial Top: <strong>{design.initialTop}</strong> mtr
-                      </span>
-                    )}
-                    {hasDupatta && (
-                      <span>
-                        Initial Dupatta: <strong>{design.initialDupatta}</strong> mtr
-                      </span>
-                    )}
-                  </div>
+                {/* Live 6-Stage Flow Strip */}
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+                  {design.stages.map((st, idx) => {
+                    const hasData =
+                      (hasTop && st.topMtr > 0) || (hasDupatta && st.dupattaMtr > 0);
+                    const hasPending =
+                      (hasTop && st.pendingTopMtr > 0) ||
+                      (hasDupatta && st.pendingDupattaMtr > 0);
 
-                  <div className="grid grid-cols-3 gap-1.5">
-                    {design.stages.map((st) => {
-                      const hasData =
-                        (hasTop && st.topMtr > 0) || (hasDupatta && st.dupattaMtr > 0);
-                      const hasPending =
-                        (hasTop && st.pendingTopMtr > 0) ||
-                        (hasDupatta && st.pendingDupattaMtr > 0);
-                      return (
-                        <button
-                          key={st.stage}
-                          type="button"
-                          onClick={() => onSelectDesign(design, st.stage)}
-                          className={`rounded border p-2 text-left text-[11px] tabular-nums ${
-                            hasData
-                              ? 'border-zinc-300 bg-zinc-50'
-                              : hasPending
-                                ? 'border-amber-200 bg-amber-50/40 text-zinc-700'
-                                : 'border-zinc-200 bg-white text-zinc-400'
-                          }`}
-                        >
-                          <div className="font-semibold text-zinc-800">{st.label}</div>
-                          <div className="mt-0.5 truncate">
-                            {hasTop && hasDupatta
-                              ? `T: ${st.topMtr} · D: ${st.dupattaMtr}`
-                              : hasTop
-                                ? `Top: ${st.topMtr}`
-                                : `Dup: ${st.dupattaMtr}`}
-                          </div>
-                          {hasPending && (
-                            <div className="mt-0.5 truncate text-[10px] font-medium text-amber-700">
-                              Pend:{' '}
-                              {hasTop && hasDupatta
-                                ? `${st.pendingTopMtr} / ${st.pendingDupattaMtr}`
-                                : hasTop
-                                  ? `${st.pendingTopMtr}`
-                                  : `${st.pendingDupattaMtr}`}
+                    return (
+                      <button
+                        key={st.stage}
+                        type="button"
+                        onClick={() => onSelectDesign(design, st.stage)}
+                        className={`group rounded-xl border p-3 text-left transition flex flex-col justify-between ${
+                          hasData
+                            ? 'border-[#162032]/25 bg-white hover:border-[#162032]'
+                            : hasPending
+                              ? 'border-[#E6B88A] bg-[#FDF6EE] hover:border-[#C2593F]'
+                              : 'border-[#EAE5DA] bg-[#F8F6F0] text-[#9B9385] hover:border-[#D8D0C1]'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="text-[11px] font-bold text-[#162032]">
+                            {idx + 1}. {st.label}
+                          </span>
+                          <ArrowRight className="h-3 w-3 text-[#9B9385] opacity-0 group-hover:opacity-100 transition" />
+                        </div>
+
+                        <div className="mt-2 text-xs tabular-nums space-y-0.5 text-[#3F3A32]">
+                          {hasTop && (
+                            <div>
+                              Top: <strong>{st.topMtr}</strong>
                             </div>
                           )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Desktop Production Ledger Table */}
-          <div className="hidden md:block rounded-lg bg-white border border-zinc-200 overflow-hidden">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-zinc-200 bg-zinc-50 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
-                    <th className="py-2.5 px-4">Design</th>
-                    <th className="py-2.5 px-3">Initial</th>
-                    {STAGES.map((st) => (
-                      <th key={st.key} className="py-2.5 px-3">
-                        {st.label}
-                      </th>
-                    ))}
-                    <th className="py-2.5 px-4 text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-zinc-200 text-xs tabular-nums">
-                  {designs.map((design) => {
-                    const hasTop = design.initialTop > 0;
-                    const hasDupatta = design.initialDupatta > 0;
-                    return (
-                      <tr
-                        key={design.id}
-                        className="hover:bg-zinc-50 transition cursor-pointer"
-                        onClick={() => onSelectDesign(design)}
-                      >
-                        <td className="py-3 px-4">
-                          <div className="flex items-center gap-2">
-                            <span className="font-semibold text-sm text-zinc-900">
-                              #{design.designNumber}
-                            </span>
-                            <StageBadge stage={design.currentStage} />
-                          </div>
-                          {design.partyName && (
-                            <div className="text-zinc-500 mt-0.5">{design.partyName}</div>
-                          )}
-                        </td>
-
-                        <td className="py-3 px-3 font-medium text-zinc-800 whitespace-nowrap">
-                          {hasTop && <div>T: {design.initialTop} mtr</div>}
                           {hasDupatta && (
-                            <div className="text-zinc-500">D: {design.initialDupatta} mtr</div>
+                            <div>
+                              Dup: <strong>{st.dupattaMtr}</strong>
+                            </div>
                           )}
-                        </td>
+                        </div>
 
-                        {design.stages.map((st) => {
-                          const hasData =
-                            (hasTop && st.topMtr > 0) || (hasDupatta && st.dupattaMtr > 0);
-                          const hasPending =
-                            (hasTop && st.pendingTopMtr > 0) ||
-                            (hasDupatta && st.pendingDupattaMtr > 0);
-                          return (
-                            <td
-                              key={st.stage}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onSelectDesign(design, st.stage);
-                              }}
-                              className="py-3 px-3 whitespace-nowrap hover:bg-zinc-100/80 transition"
-                              title={`Open ${st.label} workbench`}
-                            >
-                              {hasData || hasPending ? (
-                                <div>
-                                  {hasData ? (
-                                    <>
-                                      {hasTop && (
-                                        <div className="font-semibold text-zinc-900">
-                                          T: {st.topMtr}
-                                        </div>
-                                      )}
-                                      {hasDupatta && (
-                                        <div className="text-zinc-600">D: {st.dupattaMtr}</div>
-                                      )}
-                                    </>
-                                  ) : (
-                                    <span className="text-zinc-300">—</span>
-                                  )}
-                                  {hasPending && (
-                                    <div className="mt-0.5 text-[11px] font-medium text-amber-700">
-                                      Pend:{' '}
-                                      {hasTop && hasDupatta
-                                        ? `${st.pendingTopMtr} / ${st.pendingDupattaMtr}`
-                                        : hasTop
-                                          ? `${st.pendingTopMtr}`
-                                          : `${st.pendingDupattaMtr}`}
-                                    </div>
-                                  )}
-                                </div>
-                              ) : (
-                                <span className="text-zinc-300">—</span>
-                              )}
-                            </td>
-                          );
-                        })}
-
-                        <td
-                          className="py-3 px-4 text-right whitespace-nowrap"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <button
-                            type="button"
-                            onClick={() => onLogStage(design)}
-                            className="rounded border border-zinc-300 bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
-                          >
-                            + Log
-                          </button>
-                        </td>
-                      </tr>
+                        {hasPending ? (
+                          <div className="mt-2 rounded bg-[#FCEAD6] px-1.5 py-0.5 text-[10px] font-semibold text-[#9A4A17] tabular-nums truncate">
+                            Pend:{' '}
+                            {hasTop && hasDupatta
+                              ? `${st.pendingTopMtr} / ${st.pendingDupattaMtr}`
+                              : hasTop
+                                ? `${st.pendingTopMtr} mtr`
+                                : `${st.pendingDupattaMtr} mtr`}
+                          </div>
+                        ) : (
+                          <div className="mt-2 text-[10px] opacity-0 select-none">—</div>
+                        )}
+                      </button>
                     );
                   })}
-                </tbody>
-              </table>
-            </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        /* Compact Ledger Table */
+        <div className="rounded-2xl bg-[#FFFDF9] border border-[#E2DDD2] overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-[#E5E0D5] bg-[#F7F4EC] text-[11px] font-bold uppercase tracking-wider text-[#7A7367]">
+                  <th className="py-3 px-4">Design</th>
+                  <th className="py-3 px-3">Initial</th>
+                  {STAGES.map((st) => (
+                    <th key={st.key} className="py-3 px-3">
+                      {st.label}
+                    </th>
+                  ))}
+                  <th className="py-3 px-4 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#EDE8DD] text-xs tabular-nums">
+                {designs.map((design) => {
+                  const hasTop = design.initialTop > 0;
+                  const hasDupatta = design.initialDupatta > 0;
+                  return (
+                    <tr
+                      key={design.id}
+                      className="hover:bg-[#FBF9F4] transition cursor-pointer"
+                      onClick={() => onSelectDesign(design)}
+                    >
+                      <td className="py-3 px-4">
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-sm text-[#162032]">
+                            #{design.designNumber}
+                          </span>
+                          <StageBadge stage={design.currentStage} />
+                        </div>
+                        {design.partyName && (
+                          <div className="text-[#7A7367] mt-0.5">{design.partyName}</div>
+                        )}
+                      </td>
+
+                      <td className="py-3 px-3 font-medium text-[#162032] whitespace-nowrap">
+                        {hasTop && <div>T: {design.initialTop} mtr</div>}
+                        {hasDupatta && (
+                          <div className="text-[#7A7367]">D: {design.initialDupatta} mtr</div>
+                        )}
+                      </td>
+
+                      {design.stages.map((st) => {
+                        const hasData =
+                          (hasTop && st.topMtr > 0) || (hasDupatta && st.dupattaMtr > 0);
+                        const hasPending =
+                          (hasTop && st.pendingTopMtr > 0) ||
+                          (hasDupatta && st.pendingDupattaMtr > 0);
+                        return (
+                          <td
+                            key={st.stage}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onSelectDesign(design, st.stage);
+                            }}
+                            className="py-3 px-3 whitespace-nowrap hover:bg-[#F4F1EA] transition"
+                          >
+                            {hasData || hasPending ? (
+                              <div>
+                                {hasData ? (
+                                  <>
+                                    {hasTop && (
+                                      <div className="font-semibold text-[#162032]">
+                                        T: {st.topMtr}
+                                      </div>
+                                    )}
+                                    {hasDupatta && (
+                                      <div className="text-[#5C5549]">D: {st.dupattaMtr}</div>
+                                    )}
+                                  </>
+                                ) : (
+                                  <span className="text-[#C7BFA9]">—</span>
+                                )}
+                                {hasPending && (
+                                  <div className="mt-0.5 text-[11px] font-semibold text-[#9A4A17]">
+                                    Pend:{' '}
+                                    {hasTop && hasDupatta
+                                      ? `${st.pendingTopMtr} / ${st.pendingDupattaMtr}`
+                                      : hasTop
+                                        ? `${st.pendingTopMtr}`
+                                        : `${st.pendingDupattaMtr}`}
+                                  </div>
+                                )}
+                              </div>
+                            ) : (
+                              <span className="text-[#C7BFA9]">—</span>
+                            )}
+                          </td>
+                        );
+                      })}
+
+                      <td
+                        className="py-3 px-4 text-right whitespace-nowrap"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => onLogStage(design)}
+                          className="rounded-lg bg-[#C2593F] px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-[#AE4D35]"
+                        >
+                          + Log
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
-        </>
+        </div>
       )}
     </div>
   );

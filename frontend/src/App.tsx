@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { LayoutGrid, List, Plus, RefreshCw } from 'lucide-react';
+import { LayoutGrid, Layers, Plus, RefreshCw } from 'lucide-react';
 import { api } from './api/client';
 import { DashboardData, Design, Stage } from './types';
 import { DashboardPage } from './pages/DashboardPage';
@@ -71,118 +71,168 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F6F6F4] pb-20 md:pb-10">
-      <header className="sticky top-0 z-30 border-b border-zinc-200 bg-white">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-6">
-            <div className="flex items-center gap-2.5">
-              <div className="h-6 w-1.5 rounded-full bg-zinc-900" />
-              <span className="text-sm font-bold tracking-tight text-zinc-900 uppercase">
-                Mill Ledger
-              </span>
+    <div className="min-h-screen bg-[#F4F1EA] text-[#162032] flex flex-col md:flex-row pb-16 md:pb-0">
+      {/* Desktop Indigo-Dye Sidebar */}
+      <aside className="hidden md:flex md:w-60 md:flex-col md:fixed md:inset-y-0 bg-[#162032] text-[#F4F1EA] border-r border-[#24324B]">
+        <div className="px-5 py-6 border-b border-[#24324B]">
+          <div className="flex items-center gap-2.5">
+            <div className="h-7 w-7 rounded-lg bg-[#C2593F] flex items-center justify-center text-white font-bold text-sm">
+              V
             </div>
-
-            <nav className="hidden md:flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => setTab('dashboard')}
-                className={`px-3 py-1.5 text-sm font-medium rounded-md transition ${
-                  tab === 'dashboard'
-                    ? 'bg-zinc-100 text-zinc-900'
-                    : 'text-zinc-500 hover:text-zinc-900'
-                }`}
-              >
-                Overview
-              </button>
-              <button
-                type="button"
-                onClick={() => setTab('designs')}
-                className={`px-3 py-1.5 text-sm font-medium rounded-md transition ${
-                  tab === 'designs'
-                    ? 'bg-zinc-100 text-zinc-900'
-                    : 'text-zinc-500 hover:text-zinc-900'
-                }`}
-              >
-                Design Register
-              </button>
-            </nav>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => void loadData()}
-              className="rounded-md border border-zinc-200 bg-white p-1.5 text-zinc-600 hover:bg-zinc-50"
-              title="Refresh"
-            >
-              <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-            </button>
-            <button
-              type="button"
-              onClick={() => setNewDesignOpen(true)}
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-md bg-zinc-900 px-3.5 py-1.5 text-sm font-medium text-white hover:bg-zinc-800"
-            >
-              <Plus className="h-4 w-4" />
-              New Design
-            </button>
+            <div>
+              <div className="text-sm font-bold tracking-wide uppercase">VastraMill</div>
+              <div className="text-[11px] text-[#94A3B8]">Dyeing &amp; Print Studio</div>
+            </div>
           </div>
         </div>
-      </header>
 
-      <main className="mx-auto max-w-7xl px-4 sm:px-6 py-5 sm:py-6">
-        {error && (
-          <div className="mb-4 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700 flex items-center justify-between gap-3">
-            <span>{error}</span>
+        <div className="p-4 flex-1 space-y-6">
+          <button
+            type="button"
+            onClick={() => setNewDesignOpen(true)}
+            className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#C2593F] px-3.5 py-2.5 text-sm font-semibold text-white hover:bg-[#AE4D35] transition cursor-pointer"
+          >
+            <Plus className="h-4 w-4" />
+            New Design
+          </button>
+
+          <nav className="space-y-1">
             <button
               type="button"
-              onClick={() => void loadData()}
-              className="shrink-0 rounded border border-red-200 bg-white px-3 py-1 text-xs font-medium text-red-700 hover:bg-red-50"
+              onClick={() => setTab('dashboard')}
+              className={`w-full flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
+                tab === 'dashboard'
+                  ? 'bg-[#24324B] text-white'
+                  : 'text-[#94A3B8] hover:bg-[#1E2B41] hover:text-white'
+              }`}
             >
-              Retry
+              <LayoutGrid className="h-4 w-4" />
+              Mill Overview
             </button>
-          </div>
-        )}
 
-        {tab === 'dashboard' ? (
-          <DashboardPage
-            data={dashboard}
-            loading={loading}
-            onNewDesign={() => setNewDesignOpen(true)}
-            onSelectDesign={(d, stage) => {
-              setSelectedDesign(d);
-              setSelectedStage(stage);
-            }}
-            onLogStage={(d) => setLogTarget({ design: d })}
-            onFilterStage={(stage) => {
-              setStageFilter(stage);
-              setTab('designs');
-            }}
-          />
-        ) : (
-          <DesignsPage
-            designs={designs}
-            loading={loading}
-            search={search}
-            stageFilter={stageFilter}
-            onSearchChange={setSearch}
-            onStageFilterChange={setStageFilter}
-            onNewDesign={() => setNewDesignOpen(true)}
-            onSelectDesign={(d, stage) => {
-              setSelectedDesign(d);
-              setSelectedStage(stage);
-            }}
-            onLogStage={(d) => setLogTarget({ design: d })}
-          />
-        )}
+            <button
+              type="button"
+              onClick={() => setTab('designs')}
+              className={`w-full flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
+                tab === 'designs'
+                  ? 'bg-[#24324B] text-white'
+                  : 'text-[#94A3B8] hover:bg-[#1E2B41] hover:text-white'
+              }`}
+            >
+              <Layers className="h-4 w-4" />
+              Stage Register
+            </button>
+          </nav>
+
+          {dashboard && (
+            <div className="rounded-xl bg-[#1E2B41] border border-[#2C3C59] p-3.5 space-y-2.5 text-xs">
+              <div className="text-[10px] font-semibold uppercase tracking-widest text-[#94A3B8]">
+                Live Mill Floor
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[#CBD5E1]">Active Designs</span>
+                <span className="font-bold text-white tabular-nums">
+                  {dashboard.kpis.inProgressDesigns}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[#CBD5E1]">Delivered</span>
+                <span className="font-bold text-emerald-400 tabular-nums">
+                  {dashboard.kpis.completedDesigns}
+                </span>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="p-4 border-t border-[#24324B]">
+          <button
+            type="button"
+            onClick={() => void loadData()}
+            className="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-[#2C3C59] px-3 py-2 text-xs font-medium text-[#CBD5E1] hover:bg-[#1E2B41]"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
+            Sync Mill Data
+          </button>
+        </div>
+      </aside>
+
+      {/* Mobile Header */}
+      <header className="md:hidden sticky top-0 z-30 bg-[#162032] text-white px-4 h-14 flex items-center justify-between">
+        <div className="flex items-center gap-2.5">
+          <div className="h-6 w-6 rounded bg-[#C2593F] flex items-center justify-center text-xs font-bold">
+            V
+          </div>
+          <span className="text-sm font-bold tracking-wide uppercase">VastraMill</span>
+        </div>
+        <button
+          type="button"
+          onClick={() => void loadData()}
+          className="rounded-md border border-[#2C3C59] p-1.5 text-[#CBD5E1]"
+          title="Refresh"
+        >
+          <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+        </button>
+      </header>
+
+      {/* Main Workspace */}
+      <main className="flex-1 md:pl-60">
+        <div className="mx-auto max-w-6xl px-4 sm:px-8 py-6">
+          {error && (
+            <div className="mb-5 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700 flex items-center justify-between gap-3">
+              <span>{error}</span>
+              <button
+                type="button"
+                onClick={() => void loadData()}
+                className="shrink-0 rounded-md border border-red-200 bg-white px-3 py-1 text-xs font-medium text-red-700"
+              >
+                Retry
+              </button>
+            </div>
+          )}
+
+          {tab === 'dashboard' ? (
+            <DashboardPage
+              data={dashboard}
+              loading={loading}
+              onNewDesign={() => setNewDesignOpen(true)}
+              onSelectDesign={(d, stage) => {
+                setSelectedDesign(d);
+                setSelectedStage(stage);
+              }}
+              onLogStage={(d) => setLogTarget({ design: d })}
+              onFilterStage={(stage) => {
+                setStageFilter(stage);
+                setTab('designs');
+              }}
+            />
+          ) : (
+            <DesignsPage
+              designs={designs}
+              loading={loading}
+              search={search}
+              stageFilter={stageFilter}
+              onSearchChange={setSearch}
+              onStageFilterChange={setStageFilter}
+              onNewDesign={() => setNewDesignOpen(true)}
+              onSelectDesign={(d, stage) => {
+                setSelectedDesign(d);
+                setSelectedStage(stage);
+              }}
+              onLogStage={(d) => setLogTarget({ design: d })}
+            />
+          )}
+        </div>
       </main>
 
-      <nav className="fixed bottom-0 inset-x-0 z-30 border-t border-zinc-200 bg-white md:hidden">
+      {/* Mobile Bottom Dock */}
+      <nav className="fixed bottom-0 inset-x-0 z-30 border-t border-[#DFD8CA] bg-[#FFFDF9] md:hidden">
         <div className="grid grid-cols-3 h-14">
           <button
             type="button"
             onClick={() => setTab('dashboard')}
-            className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
-              tab === 'dashboard' ? 'text-zinc-900' : 'text-zinc-400'
+            className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${
+              tab === 'dashboard' ? 'text-[#162032]' : 'text-[#8C8476]'
             }`}
           >
             <LayoutGrid className="h-4 w-4" />
@@ -193,18 +243,18 @@ export function App() {
             onClick={() => setNewDesignOpen(true)}
             className="flex items-center justify-center"
           >
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-md bg-zinc-900 text-white">
+            <span className="inline-flex h-9 w-11 items-center justify-center rounded-lg bg-[#C2593F] text-white shadow-sm">
               <Plus className="h-5 w-5" />
             </span>
           </button>
           <button
             type="button"
             onClick={() => setTab('designs')}
-            className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
-              tab === 'designs' ? 'text-zinc-900' : 'text-zinc-400'
+            className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${
+              tab === 'designs' ? 'text-[#162032]' : 'text-[#8C8476]'
             }`}
           >
-            <List className="h-4 w-4" />
+            <Layers className="h-4 w-4" />
             Register
           </button>
         </div>

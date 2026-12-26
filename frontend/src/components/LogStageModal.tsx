@@ -92,14 +92,14 @@ export function LogStageModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-zinc-950/40 p-0 sm:p-4">
-      <div className="w-full sm:max-w-lg rounded-t-xl sm:rounded-xl bg-white border border-zinc-200 shadow-lg max-h-[92vh] overflow-y-auto">
-        <div className="flex items-center justify-between border-b border-zinc-200 px-5 py-3.5">
+    <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-[#162032]/50 backdrop-blur-[1px] p-0 sm:p-4">
+      <div className="w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl bg-[#FFFDF9] border border-[#E2DDD2] shadow-2xl max-h-[92vh] overflow-y-auto">
+        <div className="flex items-center justify-between border-b border-[#E5E0D5] bg-[#162032] text-white px-5 py-4 rounded-t-2xl">
           <div>
-            <h2 className="text-base font-semibold text-zinc-900">
+            <h2 className="text-base font-bold">
               Log Stage — Design #{design.designNumber}
             </h2>
-            <p className="text-xs text-zinc-500 tabular-nums">
+            <p className="text-xs text-[#CBD5E1] tabular-nums">
               Initial:{' '}
               {[
                 hasTop ? `${design.initialTop} mtr Top` : null,
@@ -112,7 +112,7 @@ export function LogStageModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-600"
+            className="rounded-lg p-1.5 text-[#CBD5E1] hover:bg-[#24324B] hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>
@@ -120,13 +120,13 @@ export function LogStageModal({
 
         <form onSubmit={handleSubmit} className="p-5 space-y-4">
           {error && (
-            <div className="rounded bg-red-50 border border-red-200 px-3 py-2 text-xs text-red-700">
+            <div className="rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-xs text-red-700">
               {error}
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-medium text-zinc-700 mb-1.5">
+            <label className="block text-xs font-semibold text-[#5C5549] mb-1.5">
               Select Stage
             </label>
             <div className="grid grid-cols-3 gap-2">
@@ -137,10 +137,10 @@ export function LogStageModal({
                     key={s.key}
                     type="button"
                     onClick={() => setStage(s.key)}
-                    className={`rounded-md border px-3 py-2 text-xs font-medium transition ${
+                    className={`rounded-lg border px-3 py-2 text-xs font-semibold transition ${
                       active
-                        ? 'border-zinc-900 bg-zinc-900 text-white'
-                        : 'border-zinc-300 bg-white text-zinc-700 hover:bg-zinc-50'
+                        ? 'border-[#162032] bg-[#162032] text-white'
+                        : 'border-[#D8D0C1] bg-white text-[#5C5549] hover:bg-[#F4F1EA]'
                     }`}
                   >
                     {s.label}
@@ -151,10 +151,12 @@ export function LogStageModal({
           </div>
 
           {stageSummary && (
-            <div className="rounded-md bg-zinc-50 border border-zinc-200 p-3 flex items-center justify-between gap-3">
-              <div className="text-xs text-zinc-600 space-y-1 tabular-nums">
+            <div className="rounded-xl bg-[#F4F1EA] border border-[#E2DDD2] p-3.5 flex items-center justify-between gap-3">
+              <div className="text-xs text-[#5C5549] space-y-1 tabular-nums">
                 <div>
-                  <span className="font-medium text-zinc-800">Already in {stageSummary.label}:</span>{' '}
+                  <span className="font-semibold text-[#162032]">
+                    Already in {stageSummary.label}:
+                  </span>{' '}
                   {[
                     hasTop ? `${stageSummary.topMtr} mtr Top` : null,
                     hasDupatta ? `${stageSummary.dupattaMtr} mtr Dupatta` : null,
@@ -163,15 +165,15 @@ export function LogStageModal({
                     .join(' · ')}
                 </div>
                 <div>
-                  <span className="font-medium text-zinc-800">Pending from prev:</span>{' '}
+                  <span className="font-semibold text-[#162032]">Pending from prev:</span>{' '}
                   {hasTop && (
-                    <span className="text-amber-700 font-semibold">
+                    <span className="text-[#9A4A17] font-bold">
                       {stageSummary.pendingTopMtr} mtr Top
                     </span>
                   )}
                   {hasTop && hasDupatta && ' · '}
                   {hasDupatta && (
-                    <span className="text-amber-700 font-semibold">
+                    <span className="text-[#9A4A17] font-bold">
                       {stageSummary.pendingDupattaMtr} mtr Dupatta
                     </span>
                   )}
@@ -182,7 +184,7 @@ export function LogStageModal({
                 <button
                   type="button"
                   onClick={handleFillRemaining}
-                  className="shrink-0 rounded border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+                  className="shrink-0 rounded-md border border-[#D8D0C1] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#162032] hover:bg-[#EAE4D7]"
                 >
                   Fill Pending
                 </button>
@@ -193,7 +195,7 @@ export function LogStageModal({
           <div className={`grid gap-3.5 ${hasTop && hasDupatta ? 'grid-cols-2' : 'grid-cols-1'}`}>
             {hasTop && (
               <div>
-                <label className="block text-xs font-medium text-zinc-700 mb-1">
+                <label className="block text-xs font-semibold text-[#5C5549] mb-1">
                   Top (meters)
                 </label>
                 <input
@@ -203,14 +205,14 @@ export function LogStageModal({
                   placeholder="e.g. 1800"
                   value={topMtr}
                   onChange={(e) => setTopMtr(e.target.value)}
-                  className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm tabular-nums focus:border-zinc-900 focus:outline-none"
+                  className="w-full rounded-lg border border-[#D8D0C1] bg-white px-3 py-2 text-sm tabular-nums focus:border-[#162032] focus:outline-none"
                 />
               </div>
             )}
 
             {hasDupatta && (
               <div>
-                <label className="block text-xs font-medium text-zinc-700 mb-1">
+                <label className="block text-xs font-semibold text-[#5C5549] mb-1">
                   Dupatta (meters)
                 </label>
                 <input
@@ -220,24 +222,24 @@ export function LogStageModal({
                   placeholder="e.g. 1800"
                   value={dupattaMtr}
                   onChange={(e) => setDupattaMtr(e.target.value)}
-                  className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm tabular-nums focus:border-zinc-900 focus:outline-none"
+                  className="w-full rounded-lg border border-[#D8D0C1] bg-white px-3 py-2 text-sm tabular-nums focus:border-[#162032] focus:outline-none"
                 />
               </div>
             )}
           </div>
 
           {exceedsPending && (
-            <div className="flex items-start gap-2 rounded-md bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-800">
+            <div className="flex items-start gap-2 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-800">
               <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-amber-600" />
               <span>
                 Entered meters exceed pending meters from the previous stage. You can still save
-                if this is intentional.
+                if intentional.
               </span>
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-medium text-zinc-700 mb-1">
+            <label className="block text-xs font-semibold text-[#5C5549] mb-1">
               Note / Batch Info (optional)
             </label>
             <input
@@ -245,7 +247,7 @@ export function LogStageModal({
               placeholder="e.g. Lot 1 received on machine 2"
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              className="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-zinc-900 focus:outline-none"
+              className="w-full rounded-lg border border-[#D8D0C1] bg-white px-3 py-2 text-sm focus:border-[#162032] focus:outline-none"
             />
           </div>
 
@@ -253,14 +255,14 @@ export function LogStageModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-md border border-zinc-300 px-4 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50"
+              className="rounded-lg border border-[#D8D0C1] bg-white px-4 py-2 text-xs font-semibold text-[#162032] hover:bg-[#F4F1EA]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-md bg-zinc-900 px-4 py-2 text-xs font-medium text-white hover:bg-zinc-800 disabled:opacity-50"
+              className="rounded-lg bg-[#C2593F] px-4 py-2 text-xs font-semibold text-white hover:bg-[#AE4D35] disabled:opacity-50"
             >
               {submitting ? 'Saving...' : 'Save Entry'}
             </button>
