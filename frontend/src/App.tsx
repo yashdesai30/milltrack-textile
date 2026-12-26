@@ -75,11 +75,11 @@ export function App() {
         <div className="px-5 py-6 border-b border-[#24324B]">
           <div className="flex items-center gap-2.5">
             <div className="h-7 w-7 rounded-lg bg-[#C2593F] flex items-center justify-center text-white font-bold text-sm">
-              V
+              R
             </div>
             <div>
-              <div className="text-sm font-bold tracking-wide uppercase">VastraMill</div>
-              <div className="text-[11px] text-[#94A3B8]">Dyeing &amp; Print Studio</div>
+              <div className="text-sm font-bold tracking-wide uppercase">Rivaa Exports</div>
+              <div className="text-[11px] text-[#94A3B8]">Textile Mill Studio</div>
             </div>
           </div>
         </div>
@@ -159,9 +159,9 @@ export function App() {
       <header className="md:hidden sticky top-0 z-30 bg-[#162032] text-white px-4 h-14 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <div className="h-6 w-6 rounded bg-[#C2593F] flex items-center justify-center text-xs font-bold">
-            V
+            R
           </div>
-          <span className="text-sm font-bold tracking-wide uppercase">VastraMill</span>
+          <span className="text-sm font-bold tracking-wide uppercase">Rivaa Exports</span>
         </div>
         <button
           type="button"
