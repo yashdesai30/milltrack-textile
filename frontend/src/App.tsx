@@ -1,18 +1,20 @@
 import { useCallback, useEffect, useState } from 'react';
-import { LayoutGrid, Layers, Plus, RefreshCw } from 'lucide-react';
+import { LayoutGrid, Layers, Plus, Printer, RefreshCw } from 'lucide-react';
 import { api } from './api/client';
 import { DashboardData, Design, Stage } from './types';
 import { DashboardPage } from './pages/DashboardPage';
 import { DesignsPage } from './pages/DesignsPage';
+import { PrintingPage } from './pages/PrintingPage';
 import { NewDesignModal } from './components/NewDesignModal';
 import { DesignDetailModal } from './components/DesignDetailModal';
 
-type Tab = 'dashboard' | 'designs';
+type Tab = 'dashboard' | 'designs' | 'printing';
 
 export function App() {
   const [tab, setTab] = useState<Tab>('dashboard');
   const [dashboard, setDashboard] = useState<DashboardData | null>(null);
   const [designs, setDesigns] = useState<Design[]>([]);
+  const [allDesigns, setAllDesigns] = useState<Design[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -27,12 +29,15 @@ export function App() {
     setLoading(true);
     setError(null);
     try {
-      const [dashRes, designsRes] = await Promise.all([
+      const hasActiveFilter = Boolean(search.trim()) || stageFilter !== 'ALL';
+      const [dashRes, designsRes, allRes] = await Promise.all([
         api.getDashboard(),
         api.getDesigns({ search, stage: stageFilter }),
+        hasActiveFilter ? api.getDesigns() : Promise.resolve(null),
       ]);
       setDashboard(dashRes);
       setDesigns(designsRes.designs);
+      setAllDesigns(allRes ? allRes.designs : designsRes.designs);
     } catch (err) {
       setError(
         err instanceof Error
@@ -53,6 +58,7 @@ export function App() {
 
   const handleDesignUpdated = (updated: Design) => {
     setDesigns((prev) => prev.map((d) => (d.id === updated.id ? updated : d)));
+    setAllDesigns((prev) => prev.map((d) => (d.id === updated.id ? updated : d)));
     if (selectedDesign?.id === updated.id) {
       setSelectedDesign(updated);
     }
@@ -65,6 +71,7 @@ export function App() {
 
   const handleDesignDeleted = (id: string) => {
     setDesigns((prev) => prev.filter((d) => d.id !== id));
+    setAllDesigns((prev) => prev.filter((d) => d.id !== id));
     void loadData();
   };
 
@@ -121,6 +128,19 @@ export function App() {
             >
               <span className="text-[#D82A8B] font-bold">02.</span>
               Stage Register
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setTab('printing')}
+              className={`w-full flex items-center gap-3 rounded-xs px-3 py-2.5 text-xs font-medium uppercase tracking-[0.1em] transition ${
+                tab === 'printing'
+                  ? 'bg-neutral-800 text-white border-l-2 border-[#D82A8B]'
+                  : 'text-neutral-400 hover:bg-neutral-900 hover:text-white'
+              }`}
+            >
+              <span className="text-[#D82A8B] font-bold">03.</span>
+              Printing
             </button>
           </nav>
 
@@ -209,7 +229,7 @@ export function App() {
                 setTab('designs');
               }}
             />
-          ) : (
+          ) : tab === 'designs' ? (
             <DesignsPage
               designs={designs}
               loading={loading}
@@ -223,13 +243,22 @@ export function App() {
                 setSelectedStage(stage);
               }}
             />
+          ) : (
+            <PrintingPage
+              designs={allDesigns}
+              loading={loading}
+              onSelectDesign={(d, stage) => {
+                setSelectedDesign(d);
+                setSelectedStage(stage);
+              }}
+            />
           )}
         </div>
       </main>
 
       {/* Mobile Bottom Dock */}
       <nav className="fixed bottom-0 inset-x-0 z-30 border-t border-neutral-200 bg-white md:hidden">
-        <div className="grid grid-cols-3 h-14">
+        <div className="grid grid-cols-4 h-14">
           <button
             type="button"
             onClick={() => setTab('dashboard')}
@@ -242,15 +271,6 @@ export function App() {
           </button>
           <button
             type="button"
-            onClick={() => setNewDesignOpen(true)}
-            className="flex items-center justify-center"
-          >
-            <span className="inline-flex h-9 w-11 items-center justify-center rounded-xs bg-[#D82A8B] text-white shadow-sm">
-              <Plus className="h-5 w-5" />
-            </span>
-          </button>
-          <button
-            type="button"
             onClick={() => setTab('designs')}
             className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold uppercase tracking-wider ${
               tab === 'designs' ? 'text-[#D82A8B]' : 'text-neutral-400'
@@ -258,6 +278,26 @@ export function App() {
           >
             <Layers className="h-4 w-4" />
             Register
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('printing')}
+            className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold uppercase tracking-wider ${
+              tab === 'printing' ? 'text-[#D82A8B]' : 'text-neutral-400'
+            }`}
+          >
+            <Printer className="h-4 w-4" />
+            Printing
+          </button>
+          <button
+            type="button"
+            onClick={() => setNewDesignOpen(true)}
+            className="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#D82A8B]"
+          >
+            <span className="inline-flex h-6 w-8 items-center justify-center rounded-xs bg-[#D82A8B] text-white shadow-sm">
+              <Plus className="h-4 w-4" />
+            </span>
+            New
           </button>
         </div>
       </nav>
