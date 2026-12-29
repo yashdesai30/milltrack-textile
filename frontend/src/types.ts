@@ -27,9 +27,22 @@ export interface StageSummary {
   logCount: number;
 }
 
+export interface DesignColourway {
+  id: string;
+  colNo: string;
+  initialTop: number;
+  initialDupatta: number;
+  sortOrder: number;
+  currentStage: Stage | 'RECEIVED';
+  isFullyDelivered: boolean;
+  stages: StageSummary[];
+}
+
 export interface StageLog {
   id: string;
   designId: string;
+  colourwayId?: string | null;
+  colourway?: { id: string; colNo: string } | null;
   stage: Stage;
   topMtr: number;
   dupattaMtr: number;
@@ -52,6 +65,7 @@ export interface Design {
   currentStage: Stage | 'RECEIVED';
   isFullyDelivered: boolean;
   stages: StageSummary[];
+  colourways: DesignColourway[];
   stageLogs: StageLog[];
 }
 

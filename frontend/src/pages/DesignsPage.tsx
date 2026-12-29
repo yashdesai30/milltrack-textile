@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React, { useState } from 'react';
 import {
   ArrowRight,
   CheckCircle2,
@@ -281,6 +281,30 @@ export function DesignsPage({
                     </button>
                   </div>
 
+                  {(design.colourways?.length ?? 0) > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                      <span className="font-bold uppercase tracking-wider text-neutral-500 mr-1">
+                        COL. NO ({design.colourways.length}):
+                      </span>
+                      {design.colourways.map((cw) => (
+                        <span
+                          key={cw.id}
+                          className="rounded-xs border border-neutral-200 bg-[#F8F4F3] px-2 py-0.5 font-semibold text-[#0C0F16] tabular-nums"
+                        >
+                          {cw.colNo}
+                          <span className="ml-1 text-neutral-500 font-normal">
+                            {[
+                              cw.initialTop > 0 ? `${cw.initialTop}T` : null,
+                              cw.initialDupatta > 0 ? `${cw.initialDupatta}D` : null,
+                            ]
+                              .filter(Boolean)
+                              .join('/')}
+                          </span>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
                   {/* Connected Stage Track */}
                   <div className="relative">
                     <div className="hidden lg:block absolute top-5 left-8 right-8 h-0.5 bg-neutral-200 z-0" />
@@ -449,95 +473,176 @@ export function DesignsPage({
                   const hasTop = design.initialTop > 0;
                   const hasDupatta = design.initialDupatta > 0;
                   return (
-                    <tr
-                      key={design.id}
-                      className="hover:bg-[#F8F4F3]/60 transition cursor-pointer"
-                      onClick={() => onSelectDesign(design)}
-                    >
-                      <td className="py-3 px-4">
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-sm text-[#0C0F16]">
-                            #{design.designNumber}
-                          </span>
-                          <StageBadge stage={design.currentStage} />
-                        </div>
-                        {design.partyName && (
-                          <div className="text-neutral-500 mt-0.5">{design.partyName}</div>
-                        )}
-                      </td>
-
-                      <td className="py-3 px-3 font-medium text-[#0C0F16] whitespace-nowrap">
-                        {hasTop && <div>T: {design.initialTop} mtr</div>}
-                        {hasDupatta && (
-                          <div className="text-neutral-500">D: {design.initialDupatta} mtr</div>
-                        )}
-                      </td>
-
-                      {design.stages.map((st) => {
-                        const hasData =
-                          (hasTop && st.topMtr > 0) || (hasDupatta && st.dupattaMtr > 0);
-                        const hasPending =
-                          (hasTop && st.pendingTopMtr > 0) ||
-                          (hasDupatta && st.pendingDupattaMtr > 0);
-                        return (
-                          <td
-                            key={st.stage}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onSelectDesign(design, st.stage);
-                            }}
-                            className="py-3 px-3 whitespace-nowrap hover:bg-[#F8F4F3] transition"
-                          >
-                            {hasData || hasPending ? (
-                              <div>
-                                {hasData ? (
-                                  <>
-                                    {hasTop && (
-                                      <div className="font-semibold text-[#0C0F16]">
-                                        T: {st.topMtr}
-                                      </div>
-                                    )}
-                                    {hasDupatta && (
-                                      <div className="text-neutral-600">D: {st.dupattaMtr}</div>
-                                    )}
-                                  </>
-                                ) : (
-                                  <span className="text-neutral-300">—</span>
-                                )}
-                                {hasPending && (
-                                  <div className="mt-0.5 text-[11px] font-semibold text-[#D82A8B]">
-                                    Pend:{' '}
-                                    {hasTop && hasDupatta
-                                      ? `${st.pendingTopMtr} / ${st.pendingDupattaMtr}`
-                                      : hasTop
-                                        ? `${st.pendingTopMtr}`
-                                        : `${st.pendingDupattaMtr}`}
-                                  </div>
-                                )}
-                              </div>
-                            ) : (
-                              <span className="text-neutral-300">—</span>
+                    <React.Fragment key={design.id}>
+                      <tr
+                        className="hover:bg-[#F8F4F3]/60 transition cursor-pointer"
+                        onClick={() => onSelectDesign(design)}
+                      >
+                        <td className="py-3 px-4">
+                          <div className="flex items-center gap-2">
+                            <span className="font-bold text-sm text-[#0C0F16]">
+                              #{design.designNumber}
+                            </span>
+                            <StageBadge stage={design.currentStage} />
+                            {(design.colourways?.length ?? 0) > 0 && (
+                              <span className="rounded-xs bg-neutral-100 border border-neutral-200 px-1.5 py-0.5 text-[10px] font-bold text-neutral-700">
+                                {design.colourways.length} COL
+                              </span>
                             )}
-                          </td>
+                          </div>
+                          {design.partyName && (
+                            <div className="text-neutral-500 mt-0.5">{design.partyName}</div>
+                          )}
+                        </td>
+
+                        <td className="py-3 px-3 font-medium text-[#0C0F16] whitespace-nowrap">
+                          {hasTop && <div>T: {design.initialTop} mtr</div>}
+                          {hasDupatta && (
+                            <div className="text-neutral-500">D: {design.initialDupatta} mtr</div>
+                          )}
+                        </td>
+
+                        {design.stages.map((st) => {
+                          const hasData =
+                            (hasTop && st.topMtr > 0) || (hasDupatta && st.dupattaMtr > 0);
+                          const hasPending =
+                            (hasTop && st.pendingTopMtr > 0) ||
+                            (hasDupatta && st.pendingDupattaMtr > 0);
+                          return (
+                            <td
+                              key={st.stage}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onSelectDesign(design, st.stage);
+                              }}
+                              className="py-3 px-3 whitespace-nowrap hover:bg-[#F8F4F3] transition"
+                            >
+                              {hasData || hasPending ? (
+                                <div>
+                                  {hasData ? (
+                                    <>
+                                      {hasTop && (
+                                        <div className="font-semibold text-[#0C0F16]">
+                                          T: {st.topMtr}
+                                        </div>
+                                      )}
+                                      {hasDupatta && (
+                                        <div className="text-neutral-600">D: {st.dupattaMtr}</div>
+                                      )}
+                                    </>
+                                  ) : (
+                                    <span className="text-neutral-300">—</span>
+                                  )}
+                                  {hasPending && (
+                                    <div className="mt-0.5 text-[11px] font-semibold text-[#D82A8B]">
+                                      Pend:{' '}
+                                      {hasTop && hasDupatta
+                                        ? `${st.pendingTopMtr} / ${st.pendingDupattaMtr}`
+                                        : hasTop
+                                          ? `${st.pendingTopMtr}`
+                                          : `${st.pendingDupattaMtr}`}
+                                    </div>
+                                  )}
+                                </div>
+                              ) : (
+                                <span className="text-neutral-300">—</span>
+                              )}
+                            </td>
+                          );
+                        })}
+
+                        <td
+                          className="py-3 px-4 text-right whitespace-nowrap"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => onSelectDesign(design)}
+                            className="rounded-xs bg-[#141414] px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[#D82A8B] transition"
+                          >
+                            Open Flow
+                          </button>
+                        </td>
+                      </tr>
+
+                      {design.colourways?.map((cw) => {
+                        const cwTop = cw.initialTop > 0;
+                        const cwDup = cw.initialDupatta > 0;
+                        return (
+                          <tr
+                            key={cw.id}
+                            onClick={() => onSelectDesign(design)}
+                            className="bg-[#F8F4F3]/50 hover:bg-[#F8F4F3] text-[11px] cursor-pointer"
+                          >
+                            <td className="py-2 pl-8 pr-4">
+                              <span className="inline-flex items-center gap-1.5 font-bold text-[#0C0F16]">
+                                <span className="h-1.5 w-1.5 bg-[#D82A8B]" />
+                                COL {cw.colNo}
+                              </span>
+                            </td>
+                            <td className="py-2 px-3 text-neutral-700 whitespace-nowrap">
+                              {cwTop && <div>T: {cw.initialTop}</div>}
+                              {cwDup && <div>D: {cw.initialDupatta}</div>}
+                            </td>
+                            {cw.stages.map((st) => {
+                              const hasData =
+                                (cwTop && st.topMtr > 0) || (cwDup && st.dupattaMtr > 0);
+                              const hasPend =
+                                (cwTop && st.pendingTopMtr > 0) ||
+                                (cwDup && st.pendingDupattaMtr > 0);
+                              return (
+                                <td key={st.stage} className="py-2 px-3 whitespace-nowrap">
+                                  {hasData || hasPend ? (
+                                    <div>
+                                      {hasData && (
+                                        <span className="font-semibold text-[#0C0F16]">
+                                          {[
+                                            cwTop ? `T:${st.topMtr}` : null,
+                                            cwDup ? `D:${st.dupattaMtr}` : null,
+                                          ]
+                                            .filter(Boolean)
+                                            .join(' · ')}
+                                        </span>
+                                      )}
+                                      {hasPend && (
+                                        <div className="text-[10px] font-semibold text-[#D82A8B]">
+                                          Pend:{' '}
+                                          {[
+                                            cwTop ? st.pendingTopMtr : null,
+                                            cwDup ? st.pendingDupattaMtr : null,
+                                          ]
+                                            .filter((v) => v !== null)
+                                            .join('/')}
+                                        </div>
+                                      )}
+                                    </div>
+                                  ) : (
+                                    <span className="text-neutral-300">—</span>
+                                  )}
+                                </td>
+                              );
+                            })}
+                            <td />
+                          </tr>
                         );
                       })}
-
-                      <td
-                        className="py-3 px-4 text-right whitespace-nowrap"
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <button
-                          type="button"
-                          onClick={() => onSelectDesign(design)}
-                          className="rounded-xs bg-[#141414] px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[#D82A8B] transition"
-                        >
-                          Open Flow
-                        </button>
-                      </td>
-                    </tr>
+                    </React.Fragment>
                   );
                 })}
               </tbody>
+              <tfoot className="border-t-2 border-[#141414] bg-amber-100/80 text-xs font-bold text-[#0C0F16]">
+                <tr>
+                  <td className="py-2.5 px-4 uppercase tracking-wider">TOTAL ({designs.length})</td>
+                  <td className="py-2.5 px-3 whitespace-nowrap">
+                    <div>T: {totalTop.toLocaleString()} mtr</div>
+                    <div>D: {totalDupatta.toLocaleString()} mtr</div>
+                  </td>
+                  <td colSpan={7} className="py-2.5 px-4 text-right text-neutral-600 font-medium">
+                    Delivered: {deliveredTop.toLocaleString()} Top ·{' '}
+                    {deliveredDupatta.toLocaleString()} Dupatta
+                  </td>
+                </tr>
+              </tfoot>
             </table>
           </div>
         </div>

@@ -11,6 +11,20 @@ import {
 
 export const designsRouter = Router();
 
+const DESIGN_INCLUDE = {
+  colourways: {
+    orderBy: { sortOrder: 'asc' as const },
+  },
+  stageLogs: {
+    include: {
+      colourway: {
+        select: { id: true, colNo: true },
+      },
+    },
+    orderBy: { loggedAt: 'desc' as const },
+  },
+};
+
 designsRouter.get('/designs', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const search = typeof req.query.search === 'string' ? req.query.search.trim() : '';
@@ -26,11 +40,7 @@ designsRouter.get('/designs', async (req: Request, res: Response, next: NextFunc
             ],
           }
         : undefined,
-      include: {
-        stageLogs: {
-          orderBy: { loggedAt: 'desc' },
-        },
-      },
+      include: DESIGN_INCLUDE,
       orderBy: [{ receivedDate: 'desc' }, { createdAt: 'desc' }],
     });
 
@@ -53,17 +63,35 @@ designsRouter.get('/designs', async (req: Request, res: Response, next: NextFunc
 designsRouter.post('/designs', async (req: Request, res: Response, next: NextFunction) => {
   try {
     const parsed = createDesignSchema.parse(req.body);
+    const hasColourways = Boolean(parsed.colourways && parsed.colourways.length > 0);
+    const initialTop = hasColourways
+      ? parsed.colourways!.reduce((sum, c) => sum + c.initialTop, 0)
+      : parsed.initialTop;
+    const initialDupatta = hasColourways
+      ? parsed.colourways!.reduce((sum, c) => sum + c.initialDupatta, 0)
+      : parsed.initialDupatta;
+
     const created = await prisma.design.create({
       data: {
         designNumber: parsed.designNumber,
         partyName: parsed.partyName || null,
         fabricQuality: parsed.fabricQuality || null,
-        initialTop: parsed.initialTop,
-        initialDupatta: parsed.initialDupatta,
+        initialTop,
+        initialDupatta,
         receivedDate: parsed.receivedDate ?? new Date(),
         notes: parsed.notes || null,
+        ...(hasColourways && {
+          colourways: {
+            create: parsed.colourways!.map((c, idx) => ({
+              colNo: c.colNo,
+              initialTop: c.initialTop,
+              initialDupatta: c.initialDupatta,
+              sortOrder: idx,
+            })),
+          },
+        }),
       },
-      include: { stageLogs: true },
+      include: DESIGN_INCLUDE,
     });
 
     res.status(201).json({ design: computeDesignSummary(created) });
@@ -77,11 +105,7 @@ designsRouter.get('/designs/:id', async (req: Request, res: Response, next: Next
     const id = String(req.params.id);
     const design = await prisma.design.findUnique({
       where: { id },
-      include: {
-        stageLogs: {
-          orderBy: { loggedAt: 'desc' },
-        },
-      },
+      include: DESIGN_INCLUDE,
     });
 
     if (!design) {
@@ -117,11 +141,7 @@ designsRouter.patch('/designs/:id', async (req: Request, res: Response, next: Ne
         ...(parsed.receivedDate !== undefined && { receivedDate: parsed.receivedDate }),
         ...(parsed.notes !== undefined && { notes: parsed.notes || null }),
       },
-      include: {
-        stageLogs: {
-          orderBy: { loggedAt: 'desc' },
-        },
-      },
+      include: DESIGN_INCLUDE,
     });
 
     res.json({ design: computeDesignSummary(updated) });
@@ -157,9 +177,20 @@ designsRouter.post('/designs/:id/stages', async (req: Request, res: Response, ne
       return;
     }
 
+    if (parsed.colourwayId) {
+      const cw = await prisma.designColourway.findFirst({
+        where: { id: parsed.colourwayId, designId: id },
+      });
+      if (!cw) {
+        res.status(400).json({ error: 'Invalid colourway for this design' });
+        return;
+      }
+    }
+
     await prisma.stageLog.create({
       data: {
         designId: id,
+        colourwayId: parsed.colourwayId || null,
         stage: parsed.stage,
         topMtr: parsed.topMtr,
         dupattaMtr: parsed.dupattaMtr,
@@ -170,11 +201,7 @@ designsRouter.post('/designs/:id/stages', async (req: Request, res: Response, ne
 
     const refreshed = await prisma.design.findUniqueOrThrow({
       where: { id },
-      include: {
-        stageLogs: {
-          orderBy: { loggedAt: 'desc' },
-        },
-      },
+      include: DESIGN_INCLUDE,
     });
 
     res.status(201).json({ design: computeDesignSummary(refreshed) });
@@ -214,11 +241,7 @@ designsRouter.patch('/stage-logs/:logId', async (req: Request, res: Response, ne
 
     const refreshed = await prisma.design.findUniqueOrThrow({
       where: { id: existing.designId },
-      include: {
-        stageLogs: {
-          orderBy: { loggedAt: 'desc' },
-        },
-      },
+      include: DESIGN_INCLUDE,
     });
 
     res.json({ design: computeDesignSummary(refreshed) });
@@ -240,11 +263,7 @@ designsRouter.delete('/stage-logs/:logId', async (req: Request, res: Response, n
 
     const refreshed = await prisma.design.findUniqueOrThrow({
       where: { id: existing.designId },
-      include: {
-        stageLogs: {
-          orderBy: { loggedAt: 'desc' },
-        },
-      },
+      include: DESIGN_INCLUDE,
     });
 
     res.json({ design: computeDesignSummary(refreshed) });

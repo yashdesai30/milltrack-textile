@@ -1,4 +1,4 @@
-import { Design, Stage, StageLog } from '@prisma/client';
+import { Design, DesignColourway, Stage, StageLog } from '@prisma/client';
 
 export const STAGES: Stage[] = [
   'GRAY',
@@ -30,9 +30,31 @@ export interface StageSummary {
   logCount: number;
 }
 
-export type DesignWithLogs = Design & { stageLogs: StageLog[] };
+export interface ColourwaySummary {
+  id: string;
+  colNo: string;
+  initialTop: number;
+  initialDupatta: number;
+  sortOrder: number;
+  currentStage: Stage | 'RECEIVED';
+  isFullyDelivered: boolean;
+  stages: StageSummary[];
+}
 
-export function computeDesignSummary(design: DesignWithLogs) {
+export type StageLogWithColourway = StageLog & {
+  colourway?: { id: string; colNo: string } | null;
+};
+
+export type DesignWithLogs = Design & {
+  colourways?: DesignColourway[];
+  stageLogs: StageLogWithColourway[];
+};
+
+function computeStageMetrics(
+  initialTop: number,
+  initialDupatta: number,
+  logs: StageLog[]
+) {
   const totals: Record<Stage, { topMtr: number; dupattaMtr: number; logCount: number }> = {
     GRAY: { topMtr: 0, dupattaMtr: 0, logCount: 0 },
     WHITE: { topMtr: 0, dupattaMtr: 0, logCount: 0 },
@@ -42,7 +64,7 @@ export function computeDesignSummary(design: DesignWithLogs) {
     DELIVERY: { topMtr: 0, dupattaMtr: 0, logCount: 0 },
   };
 
-  for (const log of design.stageLogs) {
+  for (const log of logs) {
     totals[log.stage].topMtr += log.topMtr;
     totals[log.stage].dupattaMtr += log.dupattaMtr;
     totals[log.stage].logCount += 1;
@@ -51,8 +73,8 @@ export function computeDesignSummary(design: DesignWithLogs) {
   let currentStage: Stage | 'RECEIVED' = 'RECEIVED';
 
   const stages: StageSummary[] = STAGES.map((stage, idx) => {
-    const prevTop = idx === 0 ? design.initialTop : totals[STAGES[idx - 1]].topMtr;
-    const prevDupatta = idx === 0 ? design.initialDupatta : totals[STAGES[idx - 1]].dupattaMtr;
+    const prevTop = idx === 0 ? initialTop : totals[STAGES[idx - 1]].topMtr;
+    const prevDupatta = idx === 0 ? initialDupatta : totals[STAGES[idx - 1]].dupattaMtr;
     const current = totals[stage];
 
     if (current.topMtr > 0 || current.dupattaMtr > 0) {
@@ -74,9 +96,34 @@ export function computeDesignSummary(design: DesignWithLogs) {
 
   const delivery = totals.DELIVERY;
   const isFullyDelivered =
-    (design.initialTop === 0 || delivery.topMtr >= design.initialTop) &&
-    (design.initialDupatta === 0 || delivery.dupattaMtr >= design.initialDupatta) &&
-    (design.initialTop > 0 || design.initialDupatta > 0);
+    (initialTop === 0 || delivery.topMtr >= initialTop) &&
+    (initialDupatta === 0 || delivery.dupattaMtr >= initialDupatta) &&
+    (initialTop > 0 || initialDupatta > 0);
+
+  return { currentStage, isFullyDelivered, stages };
+}
+
+export function computeDesignSummary(design: DesignWithLogs) {
+  const { currentStage, isFullyDelivered, stages } = computeStageMetrics(
+    design.initialTop,
+    design.initialDupatta,
+    design.stageLogs
+  );
+
+  const colourways: ColourwaySummary[] = (design.colourways ?? []).map((cw) => {
+    const cwLogs = design.stageLogs.filter((l) => l.colourwayId === cw.id);
+    const metrics = computeStageMetrics(cw.initialTop, cw.initialDupatta, cwLogs);
+    return {
+      id: cw.id,
+      colNo: cw.colNo,
+      initialTop: round2(cw.initialTop),
+      initialDupatta: round2(cw.initialDupatta),
+      sortOrder: cw.sortOrder,
+      currentStage: metrics.currentStage,
+      isFullyDelivered: metrics.isFullyDelivered,
+      stages: metrics.stages,
+    };
+  });
 
   return {
     id: design.id,
@@ -92,6 +139,7 @@ export function computeDesignSummary(design: DesignWithLogs) {
     currentStage,
     isFullyDelivered,
     stages,
+    colourways,
     stageLogs: design.stageLogs,
   };
 }

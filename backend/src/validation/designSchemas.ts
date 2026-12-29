@@ -3,20 +3,40 @@ import { Stage } from '@prisma/client';
 
 export const stageEnum = z.nativeEnum(Stage);
 
+export const colourwayInputSchema = z
+  .object({
+    colNo: z.string().trim().min(1, 'Colour code is required').max(32),
+    initialTop: z.coerce.number().min(0, 'Top meters cannot be negative').default(0),
+    initialDupatta: z.coerce.number().min(0, 'Dupatta meters cannot be negative').default(0),
+  })
+  .refine((c) => c.initialTop > 0 || c.initialDupatta > 0, {
+    message: 'Each colourway needs at least Top or Dupatta greater than 0',
+    path: ['initialTop'],
+  });
+
 export const createDesignSchema = z
   .object({
     designNumber: z.string().trim().min(1, 'Design number is required').max(64),
     partyName: z.string().trim().max(120).optional().nullable(),
     fabricQuality: z.string().trim().max(120).optional().nullable(),
-    initialTop: z.coerce.number().min(0, 'Top meters cannot be negative'),
-    initialDupatta: z.coerce.number().min(0, 'Dupatta meters cannot be negative'),
+    initialTop: z.coerce.number().min(0, 'Top meters cannot be negative').default(0),
+    initialDupatta: z.coerce.number().min(0, 'Dupatta meters cannot be negative').default(0),
     receivedDate: z.coerce.date().optional(),
     notes: z.string().trim().max(1000).optional().nullable(),
+    colourways: z.array(colourwayInputSchema).max(100).optional(),
   })
-  .refine((data) => data.initialTop > 0 || data.initialDupatta > 0, {
-    message: 'Enter at least Top or Dupatta meters greater than 0',
-    path: ['initialTop'],
-  });
+  .refine(
+    (data) => {
+      if (data.colourways && data.colourways.length > 0) {
+        return data.colourways.some((c) => c.initialTop > 0 || c.initialDupatta > 0);
+      }
+      return data.initialTop > 0 || data.initialDupatta > 0;
+    },
+    {
+      message: 'Enter at least Top or Dupatta meters greater than 0',
+      path: ['initialTop'],
+    }
+  );
 
 export const updateDesignSchema = z.object({
   designNumber: z.string().trim().min(1).max(64).optional(),
@@ -31,6 +51,7 @@ export const updateDesignSchema = z.object({
 export const createStageLogSchema = z
   .object({
     stage: stageEnum,
+    colourwayId: z.string().trim().min(1).optional().nullable(),
     topMtr: z.coerce.number().min(0, 'Top meters cannot be negative').default(0),
     dupattaMtr: z.coerce.number().min(0, 'Dupatta meters cannot be negative').default(0),
     note: z.string().trim().max(500).optional().nullable(),

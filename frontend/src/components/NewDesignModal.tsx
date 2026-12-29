@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X } from 'lucide-react';
+import { Plus, Trash2, X } from 'lucide-react';
 import { api } from '../api/client';
 import { Design } from '../types';
 
@@ -11,9 +11,19 @@ interface NewDesignModalProps {
 
 type DesignType = 'BOTH' | 'TOP' | 'DUPATTA';
 
+interface ColourwayDraft {
+  colNo: string;
+  top: string;
+  dupatta: string;
+}
+
 export function NewDesignModal({ open, onClose, onCreated }: NewDesignModalProps) {
   const [designNumber, setDesignNumber] = useState('');
   const [designType, setDesignType] = useState<DesignType>('BOTH');
+  const [useColourways, setUseColourways] = useState(false);
+  const [colourways, setColourways] = useState<ColourwayDraft[]>([
+    { colNo: 'A', top: '', dupatta: '' },
+  ]);
   const [initialTop, setInitialTop] = useState('');
   const [initialDupatta, setInitialDupatta] = useState('');
   const [partyName, setPartyName] = useState('');
@@ -25,27 +35,81 @@ export function NewDesignModal({ open, onClose, onCreated }: NewDesignModalProps
 
   if (!open) return null;
 
+  const computedCwTop = colourways.reduce(
+    (sum, c) => sum + (designType === 'DUPATTA' ? 0 : parseFloat(c.top || '0') || 0),
+    0
+  );
+  const computedCwDupatta = colourways.reduce(
+    (sum, c) => sum + (designType === 'TOP' ? 0 : parseFloat(c.dupatta || '0') || 0),
+    0
+  );
+
+  const addColourwayRow = () => {
+    setColourways((prev) => [...prev, { colNo: '', top: '', dupatta: '' }]);
+  };
+
+  const updateColourwayRow = (idx: number, field: keyof ColourwayDraft, value: string) => {
+    setColourways((prev) =>
+      prev.map((row, i) => (i === idx ? { ...row, [field]: value } : row))
+    );
+  };
+
+  const removeColourwayRow = (idx: number) => {
+    setColourways((prev) => (prev.length <= 1 ? prev : prev.filter((_, i) => i !== idx)));
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
-    const top = designType === 'DUPATTA' ? 0 : parseFloat(initialTop || '0');
-    const dupatta = designType === 'TOP' ? 0 : parseFloat(initialDupatta || '0');
     if (!designNumber.trim()) {
       setError('Design number is required.');
       return;
     }
-    if (designType === 'BOTH' && (top <= 0 || dupatta <= 0)) {
-      setError('Enter both Top and Dupatta meters greater than 0, or change Design Type.');
-      return;
-    }
-    if (designType === 'TOP' && top <= 0) {
-      setError('Enter Top meters greater than 0.');
-      return;
-    }
-    if (designType === 'DUPATTA' && dupatta <= 0) {
-      setError('Enter Dupatta meters greater than 0.');
-      return;
+
+    let top = 0;
+    let dupatta = 0;
+    let cleanedColourways: { colNo: string; initialTop: number; initialDupatta: number }[] | undefined;
+
+    if (useColourways) {
+      cleanedColourways = colourways
+        .map((c) => ({
+          colNo: c.colNo.trim(),
+          initialTop: designType === 'DUPATTA' ? 0 : parseFloat(c.top || '0') || 0,
+          initialDupatta: designType === 'TOP' ? 0 : parseFloat(c.dupatta || '0') || 0,
+        }))
+        .filter((c) => c.colNo || c.initialTop > 0 || c.initialDupatta > 0);
+
+      if (cleanedColourways.length === 0) {
+        setError('Add at least one colourway row.');
+        return;
+      }
+      if (cleanedColourways.some((c) => !c.colNo)) {
+        setError('Every colourway row needs a COL. NO (e.g. J, K, I).');
+        return;
+      }
+      if (cleanedColourways.some((c) => c.initialTop <= 0 && c.initialDupatta <= 0)) {
+        setError('Each colourway must have Top or Dupatta meters greater than 0.');
+        return;
+      }
+
+      top = cleanedColourways.reduce((sum, c) => sum + c.initialTop, 0);
+      dupatta = cleanedColourways.reduce((sum, c) => sum + c.initialDupatta, 0);
+    } else {
+      top = designType === 'DUPATTA' ? 0 : parseFloat(initialTop || '0');
+      dupatta = designType === 'TOP' ? 0 : parseFloat(initialDupatta || '0');
+      if (designType === 'BOTH' && (top <= 0 || dupatta <= 0)) {
+        setError('Enter both Top and Dupatta meters greater than 0, or change Design Type.');
+        return;
+      }
+      if (designType === 'TOP' && top <= 0) {
+        setError('Enter Top meters greater than 0.');
+        return;
+      }
+      if (designType === 'DUPATTA' && dupatta <= 0) {
+        setError('Enter Dupatta meters greater than 0.');
+        return;
+      }
     }
 
     setSubmitting(true);
@@ -58,9 +122,12 @@ export function NewDesignModal({ open, onClose, onCreated }: NewDesignModalProps
         fabricQuality: fabricQuality.trim() || undefined,
         receivedDate,
         notes: notes.trim() || undefined,
+        colourways: cleanedColourways,
       });
       setDesignNumber('');
       setDesignType('BOTH');
+      setUseColourways(false);
+      setColourways([{ colNo: 'A', top: '', dupatta: '' }]);
       setInitialTop('');
       setInitialDupatta('');
       setPartyName('');
@@ -158,41 +225,134 @@ export function NewDesignModal({ open, onClose, onCreated }: NewDesignModalProps
             </div>
           </div>
 
-          <div className={`grid gap-3.5 ${designType === 'BOTH' ? 'grid-cols-2' : 'grid-cols-1'}`}>
-            {designType !== 'DUPATTA' && (
-              <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-neutral-600 mb-1">
-                  Top (meters) <span className="text-[#D82A8B]">*</span>
-                </label>
-                <input
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  placeholder="e.g. 2000"
-                  value={initialTop}
-                  onChange={(e) => setInitialTop(e.target.value)}
-                  className="w-full rounded-xs border border-neutral-300 bg-white px-3 py-2 text-sm tabular-nums focus:border-[#D82A8B] focus:outline-none"
-                />
+          <div className="flex items-center justify-between rounded-xs border border-neutral-200 bg-[#F8F4F3] px-3 py-2">
+            <div>
+              <div className="text-xs font-semibold uppercase tracking-wider text-[#0C0F16]">
+                Colourway Breakdown (COL. NO)
               </div>
-            )}
-
-            {designType !== 'TOP' && (
-              <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-neutral-600 mb-1">
-                  Dupatta (meters) <span className="text-[#D82A8B]">*</span>
-                </label>
-                <input
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  placeholder="e.g. 2000"
-                  value={initialDupatta}
-                  onChange={(e) => setInitialDupatta(e.target.value)}
-                  className="w-full rounded-xs border border-neutral-300 bg-white px-3 py-2 text-sm tabular-nums focus:border-[#D82A8B] focus:outline-none"
-                />
+              <div className="text-[11px] text-neutral-500">
+                Split design into J, K, I, L... colour rows
               </div>
-            )}
+            </div>
+            <button
+              type="button"
+              onClick={() => setUseColourways((v) => !v)}
+              className={`rounded-xs px-3 py-1 text-[11px] font-bold uppercase tracking-wider transition ${
+                useColourways
+                  ? 'bg-[#D82A8B] text-white'
+                  : 'border border-neutral-300 bg-white text-neutral-700'
+              }`}
+            >
+              {useColourways ? 'Enabled' : 'Add Colours'}
+            </button>
           </div>
+
+          {useColourways ? (
+            <div className="space-y-2 rounded-xs border border-neutral-200 p-3 bg-neutral-50/60">
+              <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-neutral-600">
+                <span>Colourways ({colourways.length})</span>
+                <span className="tabular-nums text-[#0C0F16]">
+                  Total: {designType !== 'DUPATTA' ? `${computedCwTop.toLocaleString()} Top` : ''}
+                  {designType === 'BOTH' ? ' · ' : ''}
+                  {designType !== 'TOP' ? `${computedCwDupatta.toLocaleString()} Dup` : ''}
+                </span>
+              </div>
+
+              <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+                {colourways.map((row, idx) => (
+                  <div key={idx} className="grid grid-cols-12 gap-2 items-center">
+                    <input
+                      type="text"
+                      placeholder="COL (e.g. J)"
+                      value={row.colNo}
+                      onChange={(e) => updateColourwayRow(idx, 'colNo', e.target.value)}
+                      className="col-span-3 rounded-xs border border-neutral-300 bg-white px-2 py-1.5 text-xs font-semibold uppercase focus:border-[#D82A8B] focus:outline-none"
+                    />
+                    {designType !== 'DUPATTA' && (
+                      <input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        placeholder="Top"
+                        value={row.top}
+                        onChange={(e) => updateColourwayRow(idx, 'top', e.target.value)}
+                        className={`${
+                          designType === 'BOTH' ? 'col-span-4' : 'col-span-8'
+                        } rounded-xs border border-neutral-300 bg-white px-2 py-1.5 text-xs tabular-nums focus:border-[#D82A8B] focus:outline-none`}
+                      />
+                    )}
+                    {designType !== 'TOP' && (
+                      <input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        placeholder="Dupatta"
+                        value={row.dupatta}
+                        onChange={(e) => updateColourwayRow(idx, 'dupatta', e.target.value)}
+                        className={`${
+                          designType === 'BOTH' ? 'col-span-4' : 'col-span-8'
+                        } rounded-xs border border-neutral-300 bg-white px-2 py-1.5 text-xs tabular-nums focus:border-[#D82A8B] focus:outline-none`}
+                      />
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => removeColourwayRow(idx)}
+                      disabled={colourways.length <= 1}
+                      className="col-span-1 flex items-center justify-center rounded-xs p-1.5 text-neutral-400 hover:text-red-600 disabled:opacity-30"
+                      title="Remove colourway"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                onClick={addColourwayRow}
+                className="w-full inline-flex items-center justify-center gap-1.5 rounded-xs border border-dashed border-neutral-300 bg-white py-1.5 text-xs font-semibold uppercase tracking-wider text-neutral-700 hover:border-[#D82A8B] hover:text-[#D82A8B]"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Add Colourway
+              </button>
+            </div>
+          ) : (
+            <div className={`grid gap-3.5 ${designType === 'BOTH' ? 'grid-cols-2' : 'grid-cols-1'}`}>
+              {designType !== 'DUPATTA' && (
+                <div>
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-neutral-600 mb-1">
+                    Top (meters) <span className="text-[#D82A8B]">*</span>
+                  </label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    placeholder="e.g. 2000"
+                    value={initialTop}
+                    onChange={(e) => setInitialTop(e.target.value)}
+                    className="w-full rounded-xs border border-neutral-300 bg-white px-3 py-2 text-sm tabular-nums focus:border-[#D82A8B] focus:outline-none"
+                  />
+                </div>
+              )}
+
+              {designType !== 'TOP' && (
+                <div>
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-neutral-600 mb-1">
+                    Dupatta (meters) <span className="text-[#D82A8B]">*</span>
+                  </label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    placeholder="e.g. 2000"
+                    value={initialDupatta}
+                    onChange={(e) => setInitialDupatta(e.target.value)}
+                    className="w-full rounded-xs border border-neutral-300 bg-white px-3 py-2 text-sm tabular-nums focus:border-[#D82A8B] focus:outline-none"
+                  />
+                </div>
+              )}
+            </div>
+          )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>

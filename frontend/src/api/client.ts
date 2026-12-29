@@ -46,6 +46,11 @@ export const api = {
     initialDupatta: number;
     receivedDate?: string;
     notes?: string;
+    colourways?: {
+      colNo: string;
+      initialTop: number;
+      initialDupatta: number;
+    }[];
   }) =>
     request<{ design: Design }>('/designs', {
       method: 'POST',
@@ -76,6 +81,7 @@ export const api = {
     designId: string,
     payload: {
       stage: Stage;
+      colourwayId?: string;
       topMtr: number;
       dupattaMtr: number;
       note?: string;
