@@ -36,14 +36,26 @@ app.use(
 
 app.use(express.json());
 
-app.get('/api/health', async (_req: Request, res: Response) => {
+const healthHandler = async (_req: Request, res: Response) => {
   try {
     await prisma.$queryRaw`SELECT 1`;
-    res.json({ status: 'ok', database: 'connected' });
+    res.json({
+      status: 'ok',
+      database: 'connected',
+      timestamp: new Date().toISOString(),
+    });
   } catch {
-    res.status(503).json({ status: 'error', database: 'disconnected' });
+    res.status(503).json({
+      status: 'error',
+      database: 'disconnected',
+      timestamp: new Date().toISOString(),
+    });
   }
-});
+};
+
+app.get('/health', healthHandler);
+app.get('/healthz', healthHandler);
+app.get('/api/health', healthHandler);
 
 app.use('/api', dashboardRouter);
 app.use('/api', designsRouter);
