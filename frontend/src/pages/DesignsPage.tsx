@@ -305,30 +305,6 @@ export function DesignsPage({
                     </div>
                   )}
 
-                  {(design.colourways?.length ?? 0) > 0 && (
-                    <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                      <span className="font-bold uppercase tracking-wider text-neutral-500 mr-1">
-                        COL. NO ({design.colourways.length}):
-                      </span>
-                      {design.colourways.map((cw) => (
-                        <span
-                          key={cw.id}
-                          className="rounded-xs border border-neutral-200 bg-[#F8F4F3] px-2 py-0.5 font-semibold text-[#0C0F16] tabular-nums"
-                        >
-                          {cw.colNo}
-                          <span className="ml-1 text-neutral-500 font-normal">
-                            {[
-                              cw.initialTop > 0 ? `${cw.initialTop}T` : null,
-                              cw.initialDupatta > 0 ? `${cw.initialDupatta}D` : null,
-                            ]
-                              .filter(Boolean)
-                              .join('/')}
-                          </span>
-                        </span>
-                      ))}
-                    </div>
-                  )}
-
                   {/* Connected Stage Track */}
                   <div className="relative">
                     <div className="hidden lg:block absolute top-5 left-8 right-8 h-0.5 bg-neutral-200 z-0" />
@@ -513,11 +489,6 @@ export function DesignsPage({
                                 {design.lots.length} LOTS
                               </span>
                             )}
-                            {(design.colourways?.length ?? 0) > 0 && (
-                              <span className="rounded-xs bg-neutral-100 border border-neutral-200 px-1.5 py-0.5 text-[10px] font-bold text-neutral-700">
-                                {design.colourways.length} COL
-                              </span>
-                            )}
                           </div>
                           {design.partyName && (
                             <div className="text-neutral-500 mt-0.5">{design.partyName}</div>
@@ -639,68 +610,6 @@ export function DesignsPage({
                                           {[
                                             lotTop ? st.pendingTopMtr : null,
                                             lotDup ? st.pendingDupattaMtr : null,
-                                          ]
-                                            .filter((v) => v !== null)
-                                            .join('/')}
-                                        </div>
-                                      )}
-                                    </div>
-                                  ) : (
-                                    <span className="text-neutral-300">—</span>
-                                  )}
-                                </td>
-                              );
-                            })}
-                            <td />
-                          </tr>
-                        );
-                      })}
-
-                      {design.colourways?.map((cw) => {
-                        const cwTop = cw.initialTop > 0;
-                        const cwDup = cw.initialDupatta > 0;
-                        return (
-                          <tr
-                            key={cw.id}
-                            onClick={() => onSelectDesign(design)}
-                            className="bg-[#F8F4F3]/50 hover:bg-[#F8F4F3] text-[11px] cursor-pointer"
-                          >
-                            <td className="py-2 pl-8 pr-4">
-                              <span className="inline-flex items-center gap-1.5 font-bold text-[#0C0F16]">
-                                <span className="h-1.5 w-1.5 bg-[#D82A8B]" />
-                                COL {cw.colNo}
-                              </span>
-                            </td>
-                            <td className="py-2 px-3 text-neutral-700 whitespace-nowrap">
-                              {cwTop && <div>T: {cw.initialTop}</div>}
-                              {cwDup && <div>D: {cw.initialDupatta}</div>}
-                            </td>
-                            {cw.stages.map((st) => {
-                              const hasData =
-                                (cwTop && st.topMtr > 0) || (cwDup && st.dupattaMtr > 0);
-                              const hasPend =
-                                (cwTop && st.pendingTopMtr > 0) ||
-                                (cwDup && st.pendingDupattaMtr > 0);
-                              return (
-                                <td key={st.stage} className="py-2 px-3 whitespace-nowrap">
-                                  {hasData || hasPend ? (
-                                    <div>
-                                      {hasData && (
-                                        <span className="font-semibold text-[#0C0F16]">
-                                          {[
-                                            cwTop ? `T:${st.topMtr}` : null,
-                                            cwDup ? `D:${st.dupattaMtr}` : null,
-                                          ]
-                                            .filter(Boolean)
-                                            .join(' · ')}
-                                        </span>
-                                      )}
-                                      {hasPend && (
-                                        <div className="text-[10px] font-semibold text-[#D82A8B]">
-                                          Pend:{' '}
-                                          {[
-                                            cwTop ? st.pendingTopMtr : null,
-                                            cwDup ? st.pendingDupattaMtr : null,
                                           ]
                                             .filter((v) => v !== null)
                                             .join('/')}

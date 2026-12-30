@@ -34,8 +34,6 @@ export function DesignDetailModal({
   const [newLotTop, setNewLotTop] = useState('');
   const [newLotDupatta, setNewLotDupatta] = useState('');
   const [savingLot, setSavingLot] = useState(false);
-  const [selectedColourwayId, setSelectedColourwayId] = useState<string>('ALL');
-  const [logColourwayId, setLogColourwayId] = useState<string>('');
   const [topMtr, setTopMtr] = useState('');
   const [dupattaMtr, setDupattaMtr] = useState('');
   const [note, setNote] = useState('');
@@ -66,8 +64,6 @@ export function DesignDetailModal({
     setNewLotNumber(`Lot ${(design.lots?.length ?? 0) + 1}`);
     setNewLotTop('');
     setNewLotDupatta('');
-    setSelectedColourwayId('ALL');
-    setLogColourwayId(design.colourways?.[0]?.id ?? '');
   }, [design?.id, initialStage]);
 
   if (!design) return null;
@@ -76,27 +72,9 @@ export function DesignDetailModal({
   const activeLot =
     selectedLotId !== 'ALL' ? lots.find((l) => l.id === selectedLotId) ?? null : null;
 
-  const colourways = design.colourways ?? [];
-  const activeColourway =
-    selectedColourwayId !== 'ALL'
-      ? colourways.find((c) => c.id === selectedColourwayId) ?? null
-      : null;
-
-  const displayedInitialTop = activeLot
-    ? activeLot.initialTop
-    : activeColourway
-      ? activeColourway.initialTop
-      : design.initialTop;
-  const displayedInitialDupatta = activeLot
-    ? activeLot.initialDupatta
-    : activeColourway
-      ? activeColourway.initialDupatta
-      : design.initialDupatta;
-  const displayedStages = activeLot
-    ? activeLot.stages
-    : activeColourway
-      ? activeColourway.stages
-      : design.stages;
+  const displayedInitialTop = activeLot ? activeLot.initialTop : design.initialTop;
+  const displayedInitialDupatta = activeLot ? activeLot.initialDupatta : design.initialDupatta;
+  const displayedStages = activeLot ? activeLot.stages : design.stages;
 
   const hasTop = displayedInitialTop > 0;
   const hasDupatta = displayedInitialDupatta > 0;
@@ -134,15 +112,10 @@ export function DesignDetailModal({
     try {
       const targetLotId =
         lots.length > 0 ? activeLot?.id ?? (logLotId || lots[0]?.id) : undefined;
-      const targetColourwayId =
-        colourways.length > 0
-          ? activeColourway?.id ?? (logColourwayId || colourways[0]?.id)
-          : undefined;
 
       const { design: updated } = await api.addStageLog(design.id, {
         stage: activeStage,
         lotId: targetLotId,
-        colourwayId: targetColourwayId,
         topMtr: enteredTop,
         dupattaMtr: enteredDupatta,
         note: note.trim() || undefined,
@@ -213,9 +186,7 @@ export function DesignDetailModal({
 
   const scopedLogs = activeLot
     ? design.stageLogs.filter((l) => l.lotId === activeLot.id)
-    : activeColourway
-      ? design.stageLogs.filter((l) => l.colourwayId === activeColourway.id)
-      : design.stageLogs;
+    : design.stageLogs;
 
   const visibleLogs =
     historyScope === 'STAGE'
@@ -392,71 +363,11 @@ export function DesignDetailModal({
             )}
           </div>
 
-          {colourways.length > 0 && (
-            <div className="rounded-xs border border-neutral-200 bg-white p-3">
-              <div className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#D82A8B] mb-2">
-                Colourways ({colourways.length}) · Filter & Log by COL. NO
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedColourwayId('ALL');
-                    setTopMtr('');
-                    setDupattaMtr('');
-                  }}
-                  className={`rounded-xs px-2.5 py-1.5 text-xs font-semibold transition ${
-                    selectedColourwayId === 'ALL'
-                      ? 'bg-[#141414] text-white'
-                      : 'border border-neutral-200 bg-[#F8F4F3] text-neutral-700 hover:border-[#D82A8B]'
-                  }`}
-                >
-                  All ({colourways.length})
-                </button>
-                {colourways.map((cw) => {
-                  const isSel = selectedColourwayId === cw.id;
-                  return (
-                    <button
-                      key={cw.id}
-                      type="button"
-                      onClick={() => {
-                        setSelectedColourwayId(cw.id);
-                        setLogColourwayId(cw.id);
-                        setTopMtr('');
-                        setDupattaMtr('');
-                      }}
-                      className={`rounded-xs px-2.5 py-1.5 text-xs font-semibold tabular-nums transition ${
-                        isSel
-                          ? 'bg-[#D82A8B] text-white'
-                          : 'border border-neutral-200 bg-white text-[#0C0F16] hover:border-[#D82A8B]'
-                      }`}
-                    >
-                      COL {cw.colNo}
-                      <span className={`ml-1.5 text-[10px] ${isSel ? 'text-pink-100' : 'text-neutral-400'}`}>
-                        {[
-                          cw.initialTop > 0 ? `${cw.initialTop}T` : null,
-                          cw.initialDupatta > 0 ? `${cw.initialDupatta}D` : null,
-                        ]
-                          .filter(Boolean)
-                          .join('/')}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
           {/* 7-Node Responsive Stage Grid */}
           <div>
             <div className="flex items-center justify-between mb-2.5">
               <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-[#D82A8B]">
-                Stage Pipeline{' '}
-                {activeLot
-                  ? `· ${activeLot.lotNumber}`
-                  : activeColourway
-                    ? `· COL ${activeColourway.colNo}`
-                    : '(Tap any stage)'}
+                Stage Pipeline {activeLot ? `· ${activeLot.lotNumber}` : '(Tap any stage)'}
               </span>
             </div>
 
@@ -765,27 +676,6 @@ export function DesignDetailModal({
                 </div>
               )}
 
-              {colourways.length > 0 && !activeColourway && (
-                <div className="flex flex-wrap items-center gap-2 rounded-xs bg-[#F8F4F3] border border-neutral-200 px-3 py-2">
-                  <label className="text-[11px] font-bold uppercase tracking-wider text-neutral-600">
-                    Log to COL. NO:
-                  </label>
-                  <select
-                    value={logColourwayId}
-                    onChange={(e) => setLogColourwayId(e.target.value)}
-                    className="rounded-xs border border-neutral-300 bg-white px-2.5 py-1 text-xs font-semibold text-[#0C0F16] focus:border-[#D82A8B] focus:outline-none"
-                  >
-                    {colourways.map((cw) => (
-                      <option key={cw.id} value={cw.id}>
-                        COL {cw.colNo} ({cw.initialTop > 0 ? `${cw.initialTop}T` : ''}
-                        {cw.initialTop > 0 && cw.initialDupatta > 0 ? ' · ' : ''}
-                        {cw.initialDupatta > 0 ? `${cw.initialDupatta}D` : ''})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
-
               <button
                     type="submit"
                     disabled={submitting}
@@ -795,11 +685,7 @@ export function DesignDetailModal({
                     {submitting
                       ? 'Saving...'
                       : `Log ${activeStageMeta.label}${
-                          activeLot
-                            ? ` (${activeLot.lotNumber})`
-                            : activeColourway
-                              ? ` (COL ${activeColourway.colNo})`
-                              : ''
+                          activeLot ? ` (${activeLot.lotNumber})` : ''
                         }`}
                   </button>
                 </div>
@@ -869,11 +755,6 @@ export function DesignDetailModal({
                           {log.lot?.lotNumber && (
                             <span className="rounded-xs bg-[#D82A8B] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
                               {log.lot.lotNumber}
-                            </span>
-                          )}
-                          {log.colourway?.colNo && (
-                            <span className="rounded-xs bg-[#141414] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-                              COL {log.colourway.colNo}
                             </span>
                           )}
                           <span className="text-neutral-600">
