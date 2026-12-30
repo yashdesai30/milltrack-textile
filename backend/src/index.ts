@@ -4,6 +4,8 @@ import cors from 'cors';
 import { ZodError } from 'zod';
 import { designsRouter } from './routes/designs';
 import { dashboardRouter } from './routes/dashboard';
+import { authRouter } from './routes/auth';
+import { requireAuth } from './lib/auth';
 import { prisma } from './lib/prisma';
 
 const app = express();
@@ -57,8 +59,9 @@ app.get('/health', healthHandler);
 app.get('/healthz', healthHandler);
 app.get('/api/health', healthHandler);
 
-app.use('/api', dashboardRouter);
-app.use('/api', designsRouter);
+app.use('/api', authRouter);
+app.use('/api', requireAuth, dashboardRouter);
+app.use('/api', requireAuth, designsRouter);
 
 app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
   if (err instanceof ZodError) {

@@ -1,15 +1,47 @@
 import { DashboardData, Design, Stage } from '../types';
 
 const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:4000/api').replace(/\/$/, '');
+const TOKEN_KEY = 'rivaa_auth_token';
+
+export function getAuthToken(): string | null {
+  try {
+    return localStorage.getItem(TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setAuthToken(token: string) {
+  try {
+    localStorage.setItem(TOKEN_KEY, token);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function clearAuthToken() {
+  try {
+    localStorage.removeItem(TOKEN_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
+  const token = getAuthToken();
   const res = await fetch(`${API_BASE}${path}`, {
     headers: {
       'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(options?.headers || {}),
     },
     ...options,
   });
+
+  if (res.status === 401 && path !== '/auth/login') {
+    clearAuthToken();
+    window.dispatchEvent(new CustomEvent('rivaa:unauthorized'));
+  }
 
   if (!res.ok) {
     let message = `Request failed (${res.status})`;
@@ -26,6 +58,25 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  getAuthStatus: () => request<{ authRequired: boolean }>('/auth/status'),
+
+  login: async (password: string) => {
+    const res = await request<{ authRequired: boolean; token: string | null }>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ password }),
+    });
+    if (res.token) {
+      setAuthToken(res.token);
+    }
+    return res;
+  },
+
+  checkAuth: () => request<{ authenticated: boolean; authRequired: boolean }>('/auth/me'),
+
+  logout: () => {
+    clearAuthToken();
+  },
+
   getDashboard: () => request<DashboardData>('/dashboard'),
 
   getDesigns: (params?: { search?: string; stage?: string }) => {
