@@ -27,6 +27,19 @@ export interface StageSummary {
   logCount: number;
 }
 
+export interface DesignLot {
+  id: string;
+  lotNumber: string;
+  initialTop: number;
+  initialDupatta: number;
+  receivedDate: string;
+  notes: string | null;
+  sortOrder: number;
+  currentStage: Stage | 'RECEIVED';
+  isFullyDelivered: boolean;
+  stages: StageSummary[];
+}
+
 export interface DesignColourway {
   id: string;
   colNo: string;
@@ -41,6 +54,8 @@ export interface DesignColourway {
 export interface StageLog {
   id: string;
   designId: string;
+  lotId?: string | null;
+  lot?: { id: string; lotNumber: string } | null;
   colourwayId?: string | null;
   colourway?: { id: string; colNo: string } | null;
   stage: Stage;
@@ -65,6 +80,7 @@ export interface Design {
   currentStage: Stage | 'RECEIVED';
   isFullyDelivered: boolean;
   stages: StageSummary[];
+  lots: DesignLot[];
   colourways: DesignColourway[];
   stageLogs: StageLog[];
 }

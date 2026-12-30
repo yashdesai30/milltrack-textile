@@ -10,6 +10,13 @@ interface NewDesignModalProps {
 }
 
 type DesignType = 'BOTH' | 'TOP' | 'DUPATTA';
+type EntryMode = 'SINGLE' | 'LOTS' | 'COLOURWAYS';
+
+interface LotDraft {
+  lotNumber: string;
+  top: string;
+  dupatta: string;
+}
 
 interface ColourwayDraft {
   colNo: string;
@@ -20,7 +27,10 @@ interface ColourwayDraft {
 export function NewDesignModal({ open, onClose, onCreated }: NewDesignModalProps) {
   const [designNumber, setDesignNumber] = useState('');
   const [designType, setDesignType] = useState<DesignType>('BOTH');
-  const [useColourways, setUseColourways] = useState(false);
+  const [entryMode, setEntryMode] = useState<EntryMode>('LOTS');
+  const [lots, setLots] = useState<LotDraft[]>([
+    { lotNumber: 'Lot 1', top: '', dupatta: '' },
+  ]);
   const [colourways, setColourways] = useState<ColourwayDraft[]>([
     { colNo: 'A', top: '', dupatta: '' },
   ]);
@@ -35,6 +45,15 @@ export function NewDesignModal({ open, onClose, onCreated }: NewDesignModalProps
 
   if (!open) return null;
 
+  const computedLotTop = lots.reduce(
+    (sum, l) => sum + (designType === 'DUPATTA' ? 0 : parseFloat(l.top || '0') || 0),
+    0
+  );
+  const computedLotDupatta = lots.reduce(
+    (sum, l) => sum + (designType === 'TOP' ? 0 : parseFloat(l.dupatta || '0') || 0),
+    0
+  );
+
   const computedCwTop = colourways.reduce(
     (sum, c) => sum + (designType === 'DUPATTA' ? 0 : parseFloat(c.top || '0') || 0),
     0
@@ -43,6 +62,21 @@ export function NewDesignModal({ open, onClose, onCreated }: NewDesignModalProps
     (sum, c) => sum + (designType === 'TOP' ? 0 : parseFloat(c.dupatta || '0') || 0),
     0
   );
+
+  const addLotRow = () => {
+    setLots((prev) => [
+      ...prev,
+      { lotNumber: `Lot ${prev.length + 1}`, top: '', dupatta: '' },
+    ]);
+  };
+
+  const updateLotRow = (idx: number, field: keyof LotDraft, value: string) => {
+    setLots((prev) => prev.map((row, i) => (i === idx ? { ...row, [field]: value } : row)));
+  };
+
+  const removeLotRow = (idx: number) => {
+    setLots((prev) => (prev.length <= 1 ? prev : prev.filter((_, i) => i !== idx)));
+  };
 
   const addColourwayRow = () => {
     setColourways((prev) => [...prev, { colNo: '', top: '', dupatta: '' }]);
@@ -69,9 +103,34 @@ export function NewDesignModal({ open, onClose, onCreated }: NewDesignModalProps
 
     let top = 0;
     let dupatta = 0;
+    let cleanedLots: { lotNumber: string; initialTop: number; initialDupatta: number }[] | undefined;
     let cleanedColourways: { colNo: string; initialTop: number; initialDupatta: number }[] | undefined;
 
-    if (useColourways) {
+    if (entryMode === 'LOTS') {
+      cleanedLots = lots
+        .map((l) => ({
+          lotNumber: l.lotNumber.trim(),
+          initialTop: designType === 'DUPATTA' ? 0 : parseFloat(l.top || '0') || 0,
+          initialDupatta: designType === 'TOP' ? 0 : parseFloat(l.dupatta || '0') || 0,
+        }))
+        .filter((l) => l.lotNumber || l.initialTop > 0 || l.initialDupatta > 0);
+
+      if (cleanedLots.length === 0) {
+        setError('Add at least one lot.');
+        return;
+      }
+      if (cleanedLots.some((l) => !l.lotNumber)) {
+        setError('Every lot needs a Lot Number (e.g. Lot 1, Lot 2).');
+        return;
+      }
+      if (cleanedLots.some((l) => l.initialTop <= 0 && l.initialDupatta <= 0)) {
+        setError('Each lot must have Top or Dupatta meters greater than 0.');
+        return;
+      }
+
+      top = cleanedLots.reduce((sum, l) => sum + l.initialTop, 0);
+      dupatta = cleanedLots.reduce((sum, l) => sum + l.initialDupatta, 0);
+    } else if (entryMode === 'COLOURWAYS') {
       cleanedColourways = colourways
         .map((c) => ({
           colNo: c.colNo.trim(),
@@ -122,11 +181,13 @@ export function NewDesignModal({ open, onClose, onCreated }: NewDesignModalProps
         fabricQuality: fabricQuality.trim() || undefined,
         receivedDate,
         notes: notes.trim() || undefined,
+        lots: cleanedLots,
         colourways: cleanedColourways,
       });
       setDesignNumber('');
       setDesignType('BOTH');
-      setUseColourways(false);
+      setEntryMode('LOTS');
+      setLots([{ lotNumber: 'Lot 1', top: '', dupatta: '' }]);
       setColourways([{ colNo: 'A', top: '', dupatta: '' }]);
       setInitialTop('');
       setInitialDupatta('');
@@ -225,29 +286,104 @@ export function NewDesignModal({ open, onClose, onCreated }: NewDesignModalProps
             </div>
           </div>
 
-          <div className="flex items-center justify-between rounded-xs border border-neutral-200 bg-[#F8F4F3] px-3 py-2">
-            <div>
-              <div className="text-xs font-semibold uppercase tracking-wider text-[#0C0F16]">
-                Colourway Breakdown (COL. NO)
-              </div>
-              <div className="text-[11px] text-neutral-500">
-                Split design into J, K, I, L... colour rows
-              </div>
+          <div>
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-neutral-600 mb-1.5">
+              Entry Mode
+            </label>
+            <div className="grid grid-cols-3 gap-2">
+              {(
+                [
+                  { key: 'LOTS', label: 'Lots (Lot 1, 2...)' },
+                  { key: 'SINGLE', label: 'Single Total' },
+                  { key: 'COLOURWAYS', label: 'Colourways' },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.key}
+                  type="button"
+                  onClick={() => setEntryMode(opt.key)}
+                  className={`rounded-xs border px-2.5 py-2 text-xs font-semibold transition ${
+                    entryMode === opt.key
+                      ? 'border-[#141414] bg-[#141414] text-white'
+                      : 'border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-50'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
             </div>
-            <button
-              type="button"
-              onClick={() => setUseColourways((v) => !v)}
-              className={`rounded-xs px-3 py-1 text-[11px] font-bold uppercase tracking-wider transition ${
-                useColourways
-                  ? 'bg-[#D82A8B] text-white'
-                  : 'border border-neutral-300 bg-white text-neutral-700'
-              }`}
-            >
-              {useColourways ? 'Enabled' : 'Add Colours'}
-            </button>
           </div>
 
-          {useColourways ? (
+          {entryMode === 'LOTS' ? (
+            <div className="space-y-2 rounded-xs border border-neutral-200 p-3 bg-neutral-50/60">
+              <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-neutral-600">
+                <span>Lots ({lots.length})</span>
+                <span className="tabular-nums text-[#0C0F16]">
+                  Total: {designType !== 'DUPATTA' ? `${computedLotTop.toLocaleString()} Top` : ''}
+                  {designType === 'BOTH' ? ' · ' : ''}
+                  {designType !== 'TOP' ? `${computedLotDupatta.toLocaleString()} Dup` : ''}
+                </span>
+              </div>
+
+              <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+                {lots.map((row, idx) => (
+                  <div key={idx} className="grid grid-cols-12 gap-2 items-center">
+                    <input
+                      type="text"
+                      placeholder={`Lot ${idx + 1}`}
+                      value={row.lotNumber}
+                      onChange={(e) => updateLotRow(idx, 'lotNumber', e.target.value)}
+                      className="col-span-3 rounded-xs border border-neutral-300 bg-white px-2 py-1.5 text-xs font-semibold focus:border-[#D82A8B] focus:outline-none"
+                    />
+                    {designType !== 'DUPATTA' && (
+                      <input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        placeholder="Top (mtr)"
+                        value={row.top}
+                        onChange={(e) => updateLotRow(idx, 'top', e.target.value)}
+                        className={`${
+                          designType === 'BOTH' ? 'col-span-4' : 'col-span-8'
+                        } rounded-xs border border-neutral-300 bg-white px-2 py-1.5 text-xs tabular-nums focus:border-[#D82A8B] focus:outline-none`}
+                      />
+                    )}
+                    {designType !== 'TOP' && (
+                      <input
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        placeholder="Dup (mtr)"
+                        value={row.dupatta}
+                        onChange={(e) => updateLotRow(idx, 'dupatta', e.target.value)}
+                        className={`${
+                          designType === 'BOTH' ? 'col-span-4' : 'col-span-8'
+                        } rounded-xs border border-neutral-300 bg-white px-2 py-1.5 text-xs tabular-nums focus:border-[#D82A8B] focus:outline-none`}
+                      />
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => removeLotRow(idx)}
+                      disabled={lots.length <= 1}
+                      className="col-span-1 flex items-center justify-center rounded-xs p-1.5 text-neutral-400 hover:text-red-600 disabled:opacity-30"
+                      title="Remove lot"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                onClick={addLotRow}
+                className="w-full inline-flex items-center justify-center gap-1.5 rounded-xs border border-dashed border-neutral-300 bg-white py-1.5 text-xs font-semibold uppercase tracking-wider text-neutral-700 hover:border-[#D82A8B] hover:text-[#D82A8B]"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Add Lot
+              </button>
+            </div>
+          ) : entryMode === 'COLOURWAYS' ? (
             <div className="space-y-2 rounded-xs border border-neutral-200 p-3 bg-neutral-50/60">
               <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-neutral-600">
                 <span>Colourways ({colourways.length})</span>

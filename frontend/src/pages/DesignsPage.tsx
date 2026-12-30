@@ -281,6 +281,30 @@ export function DesignsPage({
                     </button>
                   </div>
 
+                  {(design.lots?.length ?? 0) > 0 && (
+                    <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                      <span className="font-bold uppercase tracking-wider text-neutral-500 mr-1">
+                        Lots ({design.lots.length}):
+                      </span>
+                      {design.lots.map((lot) => (
+                        <span
+                          key={lot.id}
+                          className="rounded-xs border border-pink-200 bg-[#FDF2F8] px-2 py-0.5 font-semibold text-[#9E1B63] tabular-nums"
+                        >
+                          {lot.lotNumber}
+                          <span className="ml-1 text-neutral-600 font-normal">
+                            {[
+                              lot.initialTop > 0 ? `${lot.initialTop}T` : null,
+                              lot.initialDupatta > 0 ? `${lot.initialDupatta}D` : null,
+                            ]
+                              .filter(Boolean)
+                              .join('/')}
+                          </span>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
                   {(design.colourways?.length ?? 0) > 0 && (
                     <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
                       <span className="font-bold uppercase tracking-wider text-neutral-500 mr-1">
@@ -484,6 +508,11 @@ export function DesignsPage({
                               #{design.designNumber}
                             </span>
                             <StageBadge stage={design.currentStage} />
+                            {(design.lots?.length ?? 0) > 0 && (
+                              <span className="rounded-xs bg-pink-50 border border-pink-200 px-1.5 py-0.5 text-[10px] font-bold text-[#9E1B63]">
+                                {design.lots.length} LOTS
+                              </span>
+                            )}
                             {(design.colourways?.length ?? 0) > 0 && (
                               <span className="rounded-xs bg-neutral-100 border border-neutral-200 px-1.5 py-0.5 text-[10px] font-bold text-neutral-700">
                                 {design.colourways.length} COL
@@ -564,6 +593,68 @@ export function DesignsPage({
                           </button>
                         </td>
                       </tr>
+
+                      {design.lots?.map((lot) => {
+                        const lotTop = lot.initialTop > 0;
+                        const lotDup = lot.initialDupatta > 0;
+                        return (
+                          <tr
+                            key={lot.id}
+                            onClick={() => onSelectDesign(design)}
+                            className="bg-[#FDF2F8]/50 hover:bg-[#FDF2F8] text-[11px] cursor-pointer"
+                          >
+                            <td className="py-2 pl-8 pr-4">
+                              <span className="inline-flex items-center gap-1.5 font-bold text-[#9E1B63]">
+                                <span className="h-1.5 w-1.5 bg-[#D82A8B]" />
+                                {lot.lotNumber}
+                              </span>
+                            </td>
+                            <td className="py-2 px-3 text-neutral-700 whitespace-nowrap">
+                              {lotTop && <div>T: {lot.initialTop}</div>}
+                              {lotDup && <div>D: {lot.initialDupatta}</div>}
+                            </td>
+                            {lot.stages.map((st) => {
+                              const hasData =
+                                (lotTop && st.topMtr > 0) || (lotDup && st.dupattaMtr > 0);
+                              const hasPend =
+                                (lotTop && st.pendingTopMtr > 0) ||
+                                (lotDup && st.pendingDupattaMtr > 0);
+                              return (
+                                <td key={st.stage} className="py-2 px-3 whitespace-nowrap">
+                                  {hasData || hasPend ? (
+                                    <div>
+                                      {hasData && (
+                                        <span className="font-semibold text-[#0C0F16]">
+                                          {[
+                                            lotTop ? `T:${st.topMtr}` : null,
+                                            lotDup ? `D:${st.dupattaMtr}` : null,
+                                          ]
+                                            .filter(Boolean)
+                                            .join(' · ')}
+                                        </span>
+                                      )}
+                                      {hasPend && (
+                                        <div className="text-[10px] font-semibold text-[#D82A8B]">
+                                          Pend:{' '}
+                                          {[
+                                            lotTop ? st.pendingTopMtr : null,
+                                            lotDup ? st.pendingDupattaMtr : null,
+                                          ]
+                                            .filter((v) => v !== null)
+                                            .join('/')}
+                                        </div>
+                                      )}
+                                    </div>
+                                  ) : (
+                                    <span className="text-neutral-300">—</span>
+                                  )}
+                                </td>
+                              );
+                            })}
+                            <td />
+                          </tr>
+                        );
+                      })}
 
                       {design.colourways?.map((cw) => {
                         const cwTop = cw.initialTop > 0;

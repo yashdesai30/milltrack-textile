@@ -8,9 +8,13 @@ dashboardRouter.get('/dashboard', async (_req: Request, res: Response, next: Nex
   try {
     const designs = await prisma.design.findMany({
       include: {
+        lots: { orderBy: { sortOrder: 'asc' } },
         colourways: { orderBy: { sortOrder: 'asc' } },
         stageLogs: {
-          include: { colourway: { select: { id: true, colNo: true } } },
+          include: {
+            lot: { select: { id: true, lotNumber: true } },
+            colourway: { select: { id: true, colNo: true } },
+          },
         },
       },
       orderBy: { createdAt: 'desc' },

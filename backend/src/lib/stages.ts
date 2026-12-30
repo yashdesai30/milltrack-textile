@@ -1,4 +1,4 @@
-import { Design, DesignColourway, Stage, StageLog } from '@prisma/client';
+import { Design, DesignColourway, DesignLot, Stage, StageLog } from '@prisma/client';
 
 export const STAGES: Stage[] = [
   'GRAY',
@@ -30,6 +30,19 @@ export interface StageSummary {
   logCount: number;
 }
 
+export interface LotSummary {
+  id: string;
+  lotNumber: string;
+  initialTop: number;
+  initialDupatta: number;
+  receivedDate: Date;
+  notes: string | null;
+  sortOrder: number;
+  currentStage: Stage | 'RECEIVED';
+  isFullyDelivered: boolean;
+  stages: StageSummary[];
+}
+
 export interface ColourwaySummary {
   id: string;
   colNo: string;
@@ -41,13 +54,15 @@ export interface ColourwaySummary {
   stages: StageSummary[];
 }
 
-export type StageLogWithColourway = StageLog & {
+export type StageLogWithRelations = StageLog & {
+  lot?: { id: string; lotNumber: string } | null;
   colourway?: { id: string; colNo: string } | null;
 };
 
 export type DesignWithLogs = Design & {
+  lots?: DesignLot[];
   colourways?: DesignColourway[];
-  stageLogs: StageLogWithColourway[];
+  stageLogs: StageLogWithRelations[];
 };
 
 function computeStageMetrics(
@@ -110,6 +125,23 @@ export function computeDesignSummary(design: DesignWithLogs) {
     design.stageLogs
   );
 
+  const lots: LotSummary[] = (design.lots ?? []).map((lot) => {
+    const lotLogs = design.stageLogs.filter((l) => l.lotId === lot.id);
+    const metrics = computeStageMetrics(lot.initialTop, lot.initialDupatta, lotLogs);
+    return {
+      id: lot.id,
+      lotNumber: lot.lotNumber,
+      initialTop: round2(lot.initialTop),
+      initialDupatta: round2(lot.initialDupatta),
+      receivedDate: lot.receivedDate,
+      notes: lot.notes,
+      sortOrder: lot.sortOrder,
+      currentStage: metrics.currentStage,
+      isFullyDelivered: metrics.isFullyDelivered,
+      stages: metrics.stages,
+    };
+  });
+
   const colourways: ColourwaySummary[] = (design.colourways ?? []).map((cw) => {
     const cwLogs = design.stageLogs.filter((l) => l.colourwayId === cw.id);
     const metrics = computeStageMetrics(cw.initialTop, cw.initialDupatta, cwLogs);
@@ -139,6 +171,7 @@ export function computeDesignSummary(design: DesignWithLogs) {
     currentStage,
     isFullyDelivered,
     stages,
+    lots,
     colourways,
     stageLogs: design.stageLogs,
   };

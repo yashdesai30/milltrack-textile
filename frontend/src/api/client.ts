@@ -97,6 +97,13 @@ export const api = {
     initialDupatta: number;
     receivedDate?: string;
     notes?: string;
+    lots?: {
+      lotNumber: string;
+      initialTop: number;
+      initialDupatta: number;
+      receivedDate?: string;
+      notes?: string;
+    }[];
     colourways?: {
       colNo: string;
       initialTop: number;
@@ -128,10 +135,29 @@ export const api = {
   deleteDesign: (id: string) =>
     request<{ ok: boolean }>(`/designs/${id}`, { method: 'DELETE' }),
 
+  addLot: (
+    designId: string,
+    payload: {
+      lotNumber: string;
+      initialTop: number;
+      initialDupatta: number;
+      receivedDate?: string;
+      notes?: string;
+    }
+  ) =>
+    request<{ design: Design }>(`/designs/${designId}/lots`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  deleteLot: (lotId: string) =>
+    request<{ design: Design }>(`/lots/${lotId}`, { method: 'DELETE' }),
+
   addStageLog: (
     designId: string,
     payload: {
       stage: Stage;
+      lotId?: string;
       colourwayId?: string;
       topMtr: number;
       dupattaMtr: number;
